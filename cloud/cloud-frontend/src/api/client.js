@@ -10,24 +10,60 @@ const TOKEN_KEY = 'tls_cloud_session_token'
 function getToken() { return localStorage.getItem(TOKEN_KEY) }
 function setToken(t) { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) }
 
+// FastAPI errors come back as {detail: "text"} for HTTPException, but as
+// {detail: [{loc, msg, type}, ...]} for request validation failures (422),
+// e.g. a login email with no @-sign. Passing that array straight to
+// new Error() is what produced "[object Object]". This turns any shape
+// into a readable sentence.
+const FIELD_LABELS = { email: 'Email', password: 'Password' }
+function formatDetail(detail, status) {
+  if (typeof detail === 'string' && detail) return detail
+  if (Array.isArray(detail) && detail.length) {
+    return detail.map((d) => {
+      const field = Array.isArray(d?.loc) ? d.loc[d.loc.length - 1] : null
+      let msg = String(d?.msg || 'Invalid value')
+      if (field === 'email') return 'Please enter a valid email address'
+      msg = msg.replace(/^Value error, /, '')
+      const label = FIELD_LABELS[field] || (field && field !== 'body' ? String(field) : null)
+      return label ? `${label}: ${msg}` : msg
+    }).filter((m, i, a) => a.indexOf(m) === i).join('. ')
+  }
+  if (detail && typeof detail === 'object') {
+    return detail.message || detail.msg || JSON.stringify(detail)
+  }
+  if (status >= 500) return `Server error (${status}). Try again in a moment.`
+  if (status === 401) return 'Not signed in'
+  if (status === 403) return 'You do not have access to this'
+  if (status === 404) return 'Not found'
+  return `Request failed (${status})`
+}
+
+async function errorFromResponse(res) {
+  let detail = null
+  try { detail = (await res.json()).detail } catch { /* non-JSON body (e.g. nginx error page) */ }
+  const err = new Error(formatDetail(detail, res.status))
+  err.status = res.status
+  err.detail = detail
+  return err
+}
+
 async function request(path, opts = {}) {
   const token = getToken()
-  const res = await fetch(`${BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opts.headers,
-    },
-    credentials: 'include',   // send/receive the httpOnly session cookie
-    ...opts,
-  })
-  if (!res.ok) {
-    let detail = ''
-    try { detail = (await res.json()).detail } catch { /* ignore */ }
-    const err = new Error(detail || `${res.status}`)
-    err.status = res.status
-    throw err
+  let res
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...opts.headers,
+      },
+      credentials: 'include',   // send/receive the httpOnly session cookie
+      ...opts,
+    })
+  } catch {
+    throw new Error("Can't reach the server. Check your connection and try again.")
   }
+  if (!res.ok) throw await errorFromResponse(res)
   if (res.status === 204) return null
   return res.json()
 }
@@ -200,11 +236,7 @@ export const api = {
         method: 'POST', body: fd, credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
-      if (!res.ok) {
-        let detail = ''
-        try { detail = (await res.json()).detail } catch { /* ignore */ }
-        throw new Error(detail || `${res.status}`)
-      }
+      if (!res.ok) throw await errorFromResponse(res)
       return res.json()
     },
     geocode: (address) => request('/admin/geocode', { method: 'POST', body: JSON.stringify({ address }) }),
