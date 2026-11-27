@@ -1,0 +1,71 @@
+menu "TLS Edge"
+
+    choice TLS_EDGE_BOARD
+        prompt "Board"
+        default TLS_EDGE_BOARD_WT32_ETH01
+        help
+            Selects Ethernet PHY wiring and default UART pins.
+
+        config TLS_EDGE_BOARD_WT32_ETH01
+            bool "WT32-ETH01 (LAN8720, ext 50MHz clock on GPIO0, osc enable GPIO16)"
+        config TLS_EDGE_BOARD_OLIMEX_POE_ISO
+            bool "Olimex ESP32-POE-ISO (LAN8720, clock out GPIO17, PHY power GPIO12)"
+        config TLS_EDGE_BOARD_WIFI_ONLY
+            bool "Generic ESP32 dev board, WiFi only (no Ethernet)"
+        config TLS_EDGE_BOARD_QEMU
+            bool "QEMU emulator (openeth NIC; automated testing only, see test/qemu/)"
+            select ETH_USE_OPENETH
+    endchoice
+
+    config TLS_EDGE_UART_RX_GPIO
+        int "Console UART RX GPIO (from MAX3232 TTL TX)"
+        default 5 if TLS_EDGE_BOARD_WT32_ETH01
+        default 36 if TLS_EDGE_BOARD_OLIMEX_POE_ISO
+        default 16
+
+    config TLS_EDGE_UART_TX_GPIO
+        int "Console UART TX GPIO (to MAX3232 TTL RX)"
+        default 17 if TLS_EDGE_BOARD_WT32_ETH01
+        default 4 if TLS_EDGE_BOARD_OLIMEX_POE_ISO
+        default 17
+
+    config TLS_EDGE_BUTTON_GPIO
+        int "Setup button GPIO (-1 = none; hold 5 s to open the setup hotspot)"
+        default 34 if TLS_EDGE_BOARD_OLIMEX_POE_ISO
+        default -1
+        help
+            WT32-ETH01 has no usable button (GPIO0 is the Ethernet clock).
+            On that board, power-cycle 3 times within 10 s each to force setup mode.
+
+    config TLS_EDGE_DEFAULT_CLOUD_URL
+        string "Default cloud URL"
+        default "https://gasdash.stalkernas.ddns.net"
+
+    config TLS_EDGE_SETUP_AP_PASS
+        string "Setup hotspot WPA2 password (8+ chars)"
+        default "tlsdecoded"
+
+    config TLS_EDGE_PIN_CA
+        bool "Pin the cloud server's CA (main/certs/server_ca.pem) instead of the Mozilla bundle"
+        default n
+
+    config TLS_EDGE_ALLOW_PLAIN_HTTP
+        bool "Allow http:// cloud URLs (bench testing only)"
+        default n
+        help
+            Uploads only. OTA still requires https unless you also enable
+            ESP_HTTPS_OTA_ALLOW_HTTP.
+
+    config TLS_EDGE_TEST_NEVER_VALIDATE
+        bool "TEST ONLY: never mark a new OTA image valid (proves rollback)"
+        default n
+        help
+            Build one image with this on, publish it to a bench device on
+            the dev channel, and confirm the device rolls back to the
+            previous image after the self-test deadline. Never ship this.
+
+    config TLS_EDGE_SELFTEST_DEADLINE_S
+        int "OTA self-test deadline (s)"
+        default 600
+
+endmenu

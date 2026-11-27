@@ -9,6 +9,7 @@ Tanks / delivery_events / fuel_prices can be edited after their first push
 are upserted with DO UPDATE. Readings and poll_log are append-only at the
 source, so DO NOTHING is both correct and cheaper.
 """
+import json
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -294,6 +295,19 @@ def update_check_request(db: Session = Depends(get_db), station: Station = Depen
 @router.post("/ingest/update-check-request/ack")
 def ack_update_check_request(db: Session = Depends(get_db), station: Station = Depends(verify_device)):
     station.update_check_acked_at = datetime.now(tz=timezone.utc)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/ingest/update-status")
+def update_status(body: dict, db: Session = Depends(get_db), station: Station = Depends(verify_device)):
+    """Station sync container relays its host update agent's status (the
+    update_* local settings) so Admin -> Stations can show the running
+    version, whether the agent is alive, and the last result. Display
+    only, never acted on."""
+    allowed = {k: str(v)[:500] for k, v in body.items() if isinstance(k, str) and k.startswith("update_")}
+    station.update_status_json = json.dumps(allowed)
+    station.update_status_at = datetime.now(tz=timezone.utc)
     db.commit()
     return {"ok": True}
 

@@ -327,6 +327,42 @@ used:
   that station's T1 page looks like. Multiple brands can sit side by side
   in the grid this way, at a glance, without opening any one station.
 
+## ESP32 edge devices (Admin -> Devices)
+
+A small board can replace a station's PC + serial adapter. It uploads raw
+console responses to `POST /ingest/device/{device_id}` (headers
+`X-Device-Id` / `X-Device-Token`), and cloud-api decodes them
+(`tls_decode.py`) into the same `cloud_tanks` / `cloud_readings` /
+`cloud_poll_log` / `cloud_delivery_events` tables the PC sync writes, so
+every dashboard works unchanged. Device rows use negative `local_id`s, so
+they can't collide with a PC station's ids. Raw uploads are kept in
+`edge_raw_readings` (90 days by default) and can be re-decoded after a
+parser fix (Details -> Re-decode 24h).
+
+- **Provision:** Admin -> Devices -> Create device (token shown once). For
+  a side-by-side pilot next to a PC, assign it to a separate shadow station.
+- **Config push:** intervals, report commands (read-only `I` reports only),
+  network mode, WiFi. Delivered in the next upload response.
+- **Firmware:** upload `firmware/esp32/build/tls_edge.bin` (version read
+  from the image). Channels dev -> pilot -> stable; promote by changing a
+  release's channel. Files live on the `firmware_data` volume
+  (`FIRMWARE_DIR=/data/firmware`).
+- **Proxy:** device traffic uses `/ingest/*`, which the portal's nginx
+  already forwards. Firmware upload goes through `/api/`, which has
+  `client_max_body_size 4m` for the ~1 MB image. If another reverse proxy
+  sits in front (e.g. Synology), raise its body limit too.
+
+Env (optional): `EDGE_DELIVERY_JUMP_GALLONS` (200), `EDGE_DELIVERY_MERGE_MINUTES`
+(120), `EDGE_RAW_RETENTION_DAYS` (90). Firmware side: `firmware/esp32/README.md`.
+
+## Station software updates (Admin -> Stations -> Software)
+
+Each PC station runs a host update agent (`updater/README.md`). Its status
+(running version, agent online, last result) is relayed by the station's
+sync container to `POST /ingest/update-status` and shown in the Software
+column. **Check for updates** runs a check on that station within about a
+minute, even if its automatic schedule is off.
+
 ## Local dev (without Docker)
 
 ```bash

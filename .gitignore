@@ -19,6 +19,21 @@ cloud/cloud-frontend/node_modules/
 # ── Docker ───────────────────────────────────────────────────────────────────
 *.pid
 
+# ── Update agent runtime files (see updater/README.md) ─────────────────────
+updater/.agent-state.json
+updater/.agent-state.json.tmp
+updater/.agent.lock
+updater/agent.log*
+
+# ── ESP32 firmware build output / local secrets ────────────────────────────
+firmware/esp32/build/
+firmware/esp32/.pio/
+firmware/esp32/sdkconfig
+firmware/esp32/sdkconfig.old
+firmware/esp32/managed_components/
+firmware/esp32/dependencies.lock
+firmware/esp32/secrets/
+
 # ── Cloud (local dev/test byproducts) ─────────────────────────────────────────
 cloud/cloud-api/*.db
 cloud/cloud-frontend/vite.config.js.timestamp-*.mjs

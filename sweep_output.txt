@@ -1,0 +1,3541 @@
+TLS-350 read-only sweep of smincgs.ddns.net:5000
+
+======================================================================
+I10100
+======================================================================
+I10100
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+SYSTEM STATUS REPORT
+
+ISD GROSS PRES FAIL
+ISD DEGRD PRES WARN
+h 8:DEGRD COLLECT WARN
+
+======================================================================
+I10200
+======================================================================
+I10200
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+SYSTEM CONFIGURATION
+
+SLOT  BOARD TYPE                    POWER ON RESET     CURRENT
+  1   INTERSTITIAL BD                  202837           202907
+  2   INTERSTITIAL BD                  201662           201908
+  3   4 PROBE / G.T.                   163074           163304
+  4   8SMARTSENSOR BD                   39515            39528
+  5   UNUSED                          9709625          9533489
+  6   UNUSED                          9703323          9515311
+  7   UNUSED                          9704871          9534447
+  8   UNUSED                          9706972          9525692
+  9   RELAY BOARD                       14940            14939
+ 10   UNUSED                          9703704          9530858
+ 11   UNUSED                          9699923          9521279
+ 12   UNUSED                          9704301          9528764
+ 13   UNUSED                          9695677          9529432
+ 14   UNUSED                          9692006          9524375
+ 15   UNUSED                          9706733          9526915
+ 16   UNUSED                          9700011          9521257
+      COMM 1 ELEC DISP INT.            100664           100845
+      COMM 2 SERIAL SAT BD             483867           484085
+      COMM 3 UNUSED                   9705628          9536159
+      COMM 4 UNUSED                   9706026          9524397
+      COMM 5 RS485 SERIAL BD            69297            69303
+      COMM 6 RS232 SERIAL BD            15073            15096
+
+======================================================================
+I11100
+======================================================================
+I11100
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+PRIORITY ALARM HISTORY
+ID  CATEGORY  DESCRIPTION          ALARM TYPE           STATE    DATE    TIME
+    OTHER                          ISD GROSS PRES FAIL  ALARM  11-22-26 12:02AM
+T 1 TANK      UNLEADED             OVERFILL ALARM       CLEAR  11-10-26  9:25AM
+T 1 TANK      UNLEADED             OVERFILL ALARM       ALARM  11-10-26  9:21AM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR  10-11-26  6:27PM
+T 3 TANK      DIESEL               OVERFILL ALARM       ALARM  10-11-26  6:24PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   9-27-26 10:08AM
+T 3 TANK      DIESEL               OVERFILL ALARM       ALARM   9-27-26 10:04AM
+E 1 OTHER     G                    COMMUNICATION ALARM  CLEAR   8-31-26  3:42PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   8-30-26  5:22PM
+T 3 TANK      DIESEL               OVERFILL ALARM       ALARM   8-30-26  5:16PM
+E 1 OTHER     G                    COMMUNICATION ALARM  ALARM   8-29-26 11:26PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   7-31-26  8:17PM
+T 3 TANK      DIESEL               OVERFILL ALARM       ALARM   7-31-26  8:13PM
+E 1 OTHER     G                    COMMUNICATION ALARM  CLEAR   7-31-26  9:30AM
+E 1 OTHER     G                    COMMUNICATION ALARM  ALARM   7-31-26  9:15AM
+L 4 DISP PAN  DISP 5-6             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 3 DISP PAN  DISP 3-4             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L16 PIPE      REGULAR FILL SUMP    SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 5 DISP PAN  DISP 7-8             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 2 DISP PAN  DISP 1-2             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L15 STP SUMP  REGULAR STP SUMP     SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 7 DISP PAN  VENT BOX             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 1 ANNULAR   REG ANN              SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L14 ANNULAR   SUPER ANNULAR        SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L12 STP SUMP  SUPER STP SUMP       SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 6 DISP PAN  DISP 9-10            SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L13 PIPE      SUPER FILL SUMP      SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L11 ANNULAR   DIESEL ANNULAR       SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L10 PIPE      DIESEL FILL SUMP     SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 9 STP SUMP  DIESEL STP SUMP      SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L16 PIPE      REGULAR FILL SUMP    SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L15 STP SUMP  REGULAR STP SUMP     SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L14 ANNULAR   SUPER ANNULAR        SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L13 PIPE      SUPER FILL SUMP      SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 3 DISP PAN  DISP 3-4             SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L12 STP SUMP  SUPER STP SUMP       SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 5 DISP PAN  DISP 7-8             SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 2 DISP PAN  DISP 1-2             SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L11 ANNULAR   DIESEL ANNULAR       SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 4 DISP PAN  DISP 5-6             SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 1 ANNULAR   REG ANN              SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L10 PIPE      DIESEL FILL SUMP     SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 7 DISP PAN  VENT BOX             SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 9 STP SUMP  DIESEL STP SUMP      SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 6 DISP PAN  DISP 9-10            SENSOR OUT ALARM     ALARM   7-16-26 12:42PM
+L 7 DISP PAN  VENT BOX             FUEL ALARM           CLEAR   7-16-26 12:41PM
+L 7 DISP PAN  VENT BOX             FUEL ALARM           ALARM   7-16-26 12:41PM
+L 6 DISP PAN  DISP 9-10            FUEL ALARM           CLEAR   7-16-26 12:40PM
+L 6 DISP PAN  DISP 9-10            FUEL ALARM           ALARM   7-16-26 12:40PM
+L 4 DISP PAN  DISP 5-6             FUEL ALARM           CLEAR   7-16-26 12:39PM
+
+======================================================================
+I11200
+======================================================================
+I11200
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+NON-PRIORITY ALARM HISTORY
+ID  CATEGORY  DESCRIPTION          ALARM TYPE           STATE    DATE    TIME
+    OTHER                          ISD GROSS PRES WARN  CLEAR  11-21-26 11:59PM
+    SYSTEM                         PRINTER ERROR        CLEAR  11-20-26  6:12AM
+    SYSTEM                         PRINTER ERROR        ALARM  11-20-26  6:12AM
+    OTHER                          ISD DEGRD PRES WARN  ALARM  11-20-26 12:01AM
+h 8 OTHER     FP8: BLEND3          DEGRD COLLECT WARN   ALARM  11-17-26 12:02AM
+    OTHER                          ISD GROSS PRES WARN  ALARM  11-15-26 12:04AM
+T 3 TANK      DIESEL               DELIVERY NEEDED      CLEAR  10-29-26  3:47PM
+T 3 TANK      DIESEL               DELIVERY NEEDED      ALARM  10-29-26 12:06PM
+h 8 OTHER     FP8: BLEND3          DEGRD COLLECT WARN   CLEAR  10-08-26 11:59PM
+h 8 OTHER     FP8: BLEND3          DEGRD COLLECT WARN   ALARM  10-08-26 12:05AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-30-26 11:46AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   ALARM   9-30-26 12:03AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-28-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   ALARM   9-28-26 12:02AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-25-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   ALARM   9-25-26 12:03AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-21-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   ALARM   9-19-26 12:03AM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        ALARM   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            ALARM   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            ALARM   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        ALARM   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        ALARM   9-12-26  5:06PM
+    SYSTEM                         PAPER OUT            ALARM   9-12-26  5:06PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:06PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:06PM
+    SYSTEM                         PRINTER ERROR        ALARM   9-12-26  5:06PM
+    SYSTEM                         PAPER OUT            ALARM   9-12-26  5:06PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:08AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:08AM
+    SYSTEM                         PRINTER ERROR        ALARM   9-01-26  7:08AM
+    SYSTEM                         PAPER OUT            ALARM   9-01-26  7:08AM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:08AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:08AM
+    SYSTEM                         PAPER OUT            ALARM   9-01-26  7:07AM
+    SYSTEM                         PRINTER ERROR        ALARM   9-01-26  7:07AM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:07AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:07AM
+    SYSTEM                         PRINTER ERROR        ALARM   9-01-26  7:07AM
+    SYSTEM                         PAPER OUT            ALARM   9-01-26  7:07AM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:07AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:07AM
+    SYSTEM                         PRINTER ERROR        ALARM   9-01-26  7:07AM
+    SYSTEM                         PAPER OUT            ALARM   9-01-26  7:07AM
+
+======================================================================
+I11300
+======================================================================
+I11300
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+ACTIVE ALARMS REPORT
+
+ID  CATEGORY  DESCRIPTION          ALARM TYPE             DATE    TIME
+     OTHER                         ISD GROSS PRES FAIL  11-22-26 12:02AM
+     OTHER                         ISD DEGRD PRES WARN  11-20-26 12:01AM
+h 8  OTHER    FP8: BLEND3          DEGRD COLLECT WARN   11-17-26 12:02AM
+
+======================================================================
+I11400
+======================================================================
+I11400
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+CLEARED ALARMS REPORT
+
+ID  CATEGORY  DESCRIPTION          ALARM TYPE           STATE    DATE    TIME
+T 1 TANK      UNLEADED             OVERFILL ALARM       CLEAR  11-10-26  9:25AM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR  10-11-26  6:27PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   9-27-26 10:08AM
+E 1 OTHER     G                    COMMUNICATION ALARM  CLEAR   8-31-26  3:42PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   8-30-26  5:22PM
+T 3 TANK      DIESEL               OVERFILL ALARM       CLEAR   7-31-26  8:17PM
+E 1 OTHER     G                    COMMUNICATION ALARM  CLEAR   7-31-26  9:30AM
+L 4 DISP PAN  DISP 5-6             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 3 DISP PAN  DISP 3-4             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L16 PIPE      REGULAR FILL SUMP    SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 5 DISP PAN  DISP 7-8             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 2 DISP PAN  DISP 1-2             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L15 STP SUMP  REGULAR STP SUMP     SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 7 DISP PAN  VENT BOX             SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 1 ANNULAR   REG ANN              SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L14 ANNULAR   SUPER ANNULAR        SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L12 STP SUMP  SUPER STP SUMP       SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 6 DISP PAN  DISP 9-10            SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L13 PIPE      SUPER FILL SUMP      SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L11 ANNULAR   DIESEL ANNULAR       SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L10 PIPE      DIESEL FILL SUMP     SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 9 STP SUMP  DIESEL STP SUMP      SENSOR OUT ALARM     CLEAR   7-16-26 12:43PM
+L 7 DISP PAN  VENT BOX             FUEL ALARM           CLEAR   7-16-26 12:41PM
+L 6 DISP PAN  DISP 9-10            FUEL ALARM           CLEAR   7-16-26 12:40PM
+L 4 DISP PAN  DISP 5-6             FUEL ALARM           CLEAR   7-16-26 12:39PM
+    OTHER                          ISD GROSS PRES WARN  CLEAR  11-21-26 11:59PM
+    SYSTEM                         PRINTER ERROR        CLEAR  11-20-26  6:12AM
+T 3 TANK      DIESEL               DELIVERY NEEDED      CLEAR  10-29-26  3:47PM
+h 8 OTHER     FP8: BLEND3          DEGRD COLLECT WARN   CLEAR  10-08-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-30-26 11:46AM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-28-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-25-26 11:59PM
+h 7 OTHER     FP7: BLEND3          DEGRD COLLECT WARN   CLEAR   9-21-26 11:59PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:07PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:07PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-12-26  5:06PM
+    SYSTEM                         PAPER OUT            CLEAR   9-12-26  5:06PM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:08AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:08AM
+    SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:08AM
+
+======================================================================
+I11500
+======================================================================
+SYSTEM                         PRINTER ERROR        CLEAR   9-01-26  7:07AM
+    SYSTEM                         PAPER OUT            CLEAR   9-01-26  7:07AM
+
+======================================================================
+I12100
+======================================================================
+I12100
+NOV 22, 2026  9:49 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+ACTIVE ALARMS REPORT
+
+ID  CATEGORY  DESCRIPTION          ALARM TYPE             DATE    TIME
+     OTHER                         ISD GROSS PRES FAIL  11-22-26 12:02AM
+     OTHER                         ISD DEGRD PRES WARN  11-20-26 12:01AM
+h 8  OTHER    FP8: BLEND3          DEGRD COLLECT WARN   11-17-26 12:02AM
+
+======================================================================
+I13100
+======================================================================
+I13100
+NOV 22, 2026  9:49 AM
+MINUTES SINCE COLD BOOT= 844880
+
+======================================================================
+I13200
+======================================================================
+I13200
+NOV 22, 2026  9:49 AM
+
+FISCALLY SEALED                : OFF
+
+FISCAL HEIGHT SECURITY         : DISABLED
+FISCAL HEIGHT SECURITY SWITCH  : ON
+
+======================================================================
+I20100
+======================================================================
+I20100
+NOV 22, 2026  9:50 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+IN-TANK INVENTORY       
+
+TANK PRODUCT             VOLUME TC VOLUME   ULLAGE   HEIGHT    WATER     TEMP
+  1  UNLEADED              8924      8842     3108    66.48     0.00    73.13
+  2  SUPER                 3179      3146     8584    29.97     0.00    74.28
+  3  DIESEL               10368     10306     1664    76.93     0.00    73.28
+
+======================================================================
+I20200
+======================================================================
+I20200
+NOV 22, 2026  9:50 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+DELIVERY REPORT
+
+T 1:UNLEADED            
+INCREASE   DATE / TIME             GALLONS TC GALLONS WATER  TEMP DEG F  HEIGHT
+
+      END: NOV 21, 2026 10:03 AM      9358       9292  0.00       69.99   69.46
+    START: NOV 21, 2026  9:39 AM      2393       2348  0.00       86.67   24.05
+   AMOUNT:                            6965       6944
+
+      END: NOV 10, 2026  9:25 AM     11392      11229  0.00       80.29   86.04
+    START: NOV 10, 2026  9:02 AM      4554       4467  0.00       87.07   38.55
+   AMOUNT:                            6838       6762
+
+      END: NOV  3, 2026  7:39 AM     10649      10520  0.00       77.28   79.21
+    START: NOV  3, 2026  7:20 AM      5171       5098  0.00       80.02   42.46
+   AMOUNT:                            5478       5422
+
+      END: OCT 28, 2026  8:01 AM      9765       9662  0.00       75.02   72.37
+    START: OCT 28, 2026  7:34 AM      3050       2997  0.00       84.76   28.67
+   AMOUNT:                            6715       6665
+
+      END: OCT 18, 2026  2:15 PM     10734      10550  0.00       84.42   79.92
+    START: OCT 18, 2026  2:02 PM      8047       7908  0.00       84.67   60.65
+   AMOUNT:                            2687       2642
+
+      END: OCT 18, 2026  2:02 PM      8053       7912  0.00       84.85   60.69
+    START: OCT 18, 2026  1:47 PM      4085       4014  0.00       84.71   35.54
+   AMOUNT:                            3968       3898
+
+      END: OCT 12, 2026  8:53 AM     10222      10061  0.00       82.39   75.79
+    START: OCT 12, 2026  8:32 AM      3321       3252  0.00       89.07   30.50
+   AMOUNT:                            6901       6809
+
+      END: OCT  6, 2026  3:52 PM      9118       8915  0.00       91.68   67.80
+    START: OCT  6, 2026  3:29 PM      2267       2215  0.00       92.52   23.14
+   AMOUNT:                            6851       6700
+
+      END: SEP 30, 2026 10:54 AM      9755       9593  0.00       83.70   72.30
+    START: SEP 30, 2026 10:27 AM      3039       2972  0.00       91.25   28.59
+   AMOUNT:                            6716       6621
+
+      END: SEP 23, 2026  8:46 PM      9701       9567  0.00       79.65   71.91
+    START: SEP 23, 2026  8:18 PM      2365       2320  0.00       86.80   23.85
+   AMOUNT:                            7336       7247
+
+T 2:SUPER               
+INCREASE   DATE / TIME             GALLONS TC GALLONS WATER  TEMP DEG F  HEIGHT
+
+      END: NOV 21, 2026  9:41 AM      3301       3261  0.00       76.70   30.80
+    START: NOV 21, 2026  9:33 AM      1576       1553  0.00       80.70   18.11
+   AMOUNT:                            1725       1708
+
+      END: NOV 10, 2026  9:15 AM      3873       3819  0.00       79.48   34.63
+    START: NOV 10, 2026  9:06 AM      1986       1957  0.00       80.09   21.35
+   AMOUNT:                            1887       1862
+
+      END: NOV  3, 2026  7:30 AM      3556       3505  0.00       80.33   32.53
+    START: NOV  3, 2026  7:23 AM      1634       1609  0.00       81.16   18.58
+   AMOUNT:                            1922       1896
+
+      END: OCT 28, 2026  7:54 AM      2986       2945  0.00       79.71   28.64
+    START: OCT 28, 2026  7:47 AM      1197       1177  0.00       83.74   14.92
+   AMOUNT:                            1789       1768
+
+      END: OCT 18, 2026  2:23 PM      3643       3581  0.00       84.28   33.11
+    START: OCT 18, 2026  2:13 PM      1856       1824  0.00       84.10   20.34
+   AMOUNT:                            1787       1757
+
+      END: OCT 12, 2026  8:42 AM      3492       3427  0.00       86.50   32.10
+    START: OCT 12, 2026  8:34 AM      1771       1738  0.00       85.93   19.67
+   AMOUNT:                            1721       1689
+
+      END: OCT  6, 2026  3:29 PM      3308       3248  0.00       85.81   30.86
+    START: OCT  6, 2026  3:23 PM      1591       1563  0.00       84.84   18.23
+   AMOUNT:                            1717       1685
+
+      END: SEP 30, 2026 11:02 AM      3472       3411  0.00       85.07   31.97
+    START: SEP 30, 2026 10:55 AM      1769       1737  0.00       85.01   19.66
+   AMOUNT:                            1703       1674
+
+      END: SEP 23, 2026  8:27 PM      3412       3355  0.00       83.71   31.56
+    START: SEP 23, 2026  8:19 PM      2441       2398  0.00       84.68   24.76
+   AMOUNT:                             971        957
+
+      END: SEP 17, 2026  9:32 PM      4005       3937  0.00       83.98   35.50
+    START: SEP 17, 2026  9:20 PM      1370       1344  0.00       86.35   16.41
+   AMOUNT:                            2635       2593
+
+T 3:DIESEL              
+INC
+
+======================================================================
+I20300
+======================================================================
+9797  0.00       75.66   73.12
+    START: NOV 17, 2026 11:55 AM      2803       2780  0.00       77.74   26.96
+   AMOUNT:                            7064       7017
+
+      END: NOV 11, 2026 10:37 PM     10653      10579  0.00       75.43   79.24
+    START: NOV 11, 2026 10:15 PM      3767       3736  0.00       77.77   33.46
+   AMOUNT:                            6886       6843
+
+      END: NOV  7, 2026  7:58 AM     10253      10192  0.00       73.11   76.03
+    START: NOV  7, 2026  7:31 AM      2773       2749  0.00       79.28   26.75
+   AMOUNT:                            7480       7443
+
+      END: NOV  3, 2026  5:08 AM     10685      10596  0.00       78.25   79.50
+    START: NOV  3, 2026  4:42 AM      2844       2817  0.00       80.99   27.25
+   AMOUNT:                            7841       7779
+
+      END: OCT 29, 2026  4:11 PM      8155       8079  0.00       80.72   61.36
+    START: OCT 29, 2026  3:45 PM       668        661  0.00       81.70    9.83
+   AMOUNT:                            7487       7418
+
+      END: OCT 23, 2026  8:52 PM     10705      10616  0.00       78.41   79.67
+    START: OCT 23, 2026  8:33 PM      6525       6460  0.00       81.88   50.95
+   AMOUNT:                            4180       4156
+
+      END: OCT 23, 2026  8:33 PM      6543       6477  0.00       82.22   51.06
+    START: OCT 23, 2026  8:20 PM      3058       3027  0.00       82.60   28.72
+   AMOUNT:                            3485       3450
+
+      END: OCT 20, 2026 11:47 AM     10383      10280  0.00       81.87   77.05
+    START: OCT 20, 2026 11:19 AM      2718       2689  0.00       83.56   26.37
+   AMOUNT:                            7665       7591
+
+      END: OCT 16, 2026 10:54 AM      9365       9267  0.00       83.06   69.51
+    START: OCT 16, 2026 10:30 AM      1872       1852  0.00       83.23   20.18
+   AMOUNT:                            7493       7415
+
+
+
+I2
+
+======================================================================
+I20400
+======================================================================
+ON THIS TANK
+
+
+TANK 3    DIESEL                 
+    TEST STATUS: OFF   
+LEAK DATA NOT AVAILABLE ON THIS TANK
+
+======================================================================
+I20500
+======================================================================
+0.00  86.82
+         ENDING VALUES        8922      8842    3110   66.46   0.00  72.78
+         DELIVERY VALUE       6965
+         TOTALS                530
+
+  2  SUPER                  VOLUME TC VOLUME  ULLAGE  HEIGHT  WATER   TEMP
+SHIFT  1 STARTING VALUES      1608      1584   10155   18.37   0.00  80.69
+         ENDING VALUES        3179      3147    8584   29.97   0.00  73.97
+         DELIVERY VALUE       1725
+         TOTALS                154
+
+  3  DIESEL                 VOLUME TC VOLUME  ULLAGE  HEIGHT  WATER   TEMP
+SHIFT  1 STARTING VALUES      3764      3733    8268   33.44   0.00  77.74
+         ENDING VALUES       10468     10406    1564   77.73   0.00  73.07
+         DELIVERY VALUE       7366
+         TOTALS                662
+
+======================================================================
+I20600
+======================================================================
+NORMAL
+
+  6                            NORMAL
+
+  7                            NORMAL
+
+  8                            NORMAL
+
+  9                            NORMAL
+
+ 10                            NORMAL
+
+ 11                            NORMAL
+
+ 12                            NORMAL
+
+ 13                            NORMAL
+
+ 14                            NORMAL
+
+ 15                            NORMAL
+
+ 16                            NORMAL
+
+======================================================================
+I20700
+======================================================================
+JUN 13, 2026  5:50 AM
+
+TANK 2  SUPER               
+
+     DELIVERY NEEDED          AUG 28, 2026  7:20 AM
+                              MAY  7, 2026  2:08 PM
+                              APR  7, 2026  2:19 PM
+
+TANK 3  DIESEL              
+
+     OVERFILL ALARM           OCT 11, 2026  6:24 PM
+                              SEP 27, 2026 10:04 AM
+                              AUG 30, 2026  5:16 PM
+
+     HIGH PRODUCT ALARM       NOV 30, 2025  4:17 PM
+
+     DELIVERY NEEDED          OCT 29, 2026 12:06 PM
+                              JUN  5, 2026  9:22 AM
+                              MAY 13, 2026  9:03 AM
+
+TANK 5                      
+
+TANK 6                      
+
+TANK 7                      
+
+TANK 8                      
+
+TAN
+
+======================================================================
+I20800
+======================================================================
+TANK 10                      
+
+TANK 11                      
+
+TANK 12                      
+
+TANK 13                      
+
+TANK 14                      
+
+TANK 15                      
+
+TANK 16
+
+======================================================================
+I20900
+======================================================================
+ONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+
+
+TANK LEAK TEST HISTORY
+
+T 2:SUPER               
+
+LAST GROSS TEST PASSED:
+
+NO TEST PASSED
+
+LAST ANNUAL TEST PASSED:
+
+NO TEST PASSED
+
+FULLEST ANNUAL TEST PASS
+
+NO TEST PASSED
+
+LAST PERIODIC TEST PASS:
+
+NO TEST PASSED
+
+
+FULLEST PERIODIC TEST
+PASSED EACH MONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+
+
+TANK LEAK TEST HISTORY
+
+T 3:DIESEL              
+
+LAST GROSS TEST PASSED:
+
+NO TEST PASSED
+
+LAST ANNUAL TEST PASSED:
+
+NO TEST PASSED
+
+FULLEST ANNUAL TEST PASS
+
+NO TEST PASSED
+
+LAST PERIODIC TEST PASS:
+
+NO TEST PASSED
+
+
+FULLEST PERIODIC TEST
+PASSED EACH MONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+======================================================================
+I21000
+======================================================================
+EST DATA AVAILABLE
+ PERIODIC  NO TEST DATA AVAILABLE
+ GROSS     NO TEST DATA AVAILABLE
+
+TANK 3    DIESEL                 
+TEST TYPE  START TIME              RESULT     RATE  HOURS  VOLUME
+ ANNUAL    NO TEST DATA AVAILABLE
+ PERIODIC  NO TEST DATA AVAILABLE
+ GROSS     NO TEST DATA AVAILABLE
+
+
+
+I2090
+
+======================================================================
+I21100
+======================================================================
+TEST STATUS: OFF   
+LEAK DATA NOT AVAILABLE ON THIS TANK
+
+======================================================================
+I21200
+======================================================================
+I21200
+NOV 22, 2026  9:50 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+
+TANK LEAK TEST HISTORY
+
+T 1:UNLEADED            
+
+LAST GROSS TEST PASSED:
+
+NO TEST PASSED
+
+LAST PERIODIC TEST PASS:
+
+NO TEST PASSED
+
+
+FULLEST PERIODIC TEST
+PASSED EACH MONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+
+
+TANK LEAK TEST HISTORY
+
+T 2:SUPER               
+
+LAST GROSS TEST PASSED:
+
+NO TEST PASSED
+
+LAST ANNUAL TEST PASSED:
+
+NO TEST PASSED
+
+FULLEST ANNUAL TEST PASS
+
+NO TEST PASSED
+
+LAST PERIODIC TEST PASS:
+
+NO TEST PASSED
+
+
+FULLEST PERIODIC TEST
+PASSED EACH MONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+
+
+TANK LEAK TEST HISTORY
+
+T 3:DIESEL              
+
+LAST GROSS TEST PASSED:
+
+NO TEST PASSED
+
+LAST ANNUAL TEST PASSED:
+
+NO TEST PASSED
+
+FULLEST ANNUAL TEST PASS
+
+NO TEST PASSED
+
+LAST PERIODIC TEST PASS:
+
+NO TEST PASSED
+
+
+FULLEST PERIODIC TEST
+PASSED EACH MONTH:
+
+TEST START TIME            HOURS    VOLUME   % VOLUME   TEST TYPE
+
+======================================================================
+I21400
+======================================================================
+I21400
+NOV 22, 2026  9:51 AM
+
+======================================================================
+I21500
+======================================================================
+I21500
+NOV 22, 2026  9:51 AM
+
+======================================================================
+I21600
+======================================================================
+I21600
+NOV 22, 2026  9:51 AM
+
+======================================================================
+I21700
+======================================================================
+I21700
+NOV 22, 2026  9:51 AM
+TANK PROFILE 
+
+TANK   PRODUCT LABEL           PROFILE
+ 1     UNLEADED                 4 PTS
+ 2     SUPER                    4 PTS
+ 3     DIESEL                   4 PTS
+
+======================================================================
+I21800
+======================================================================
+I21800
+NOV 22, 2026  9:51 AM
+
+======================================================================
+I21900
+======================================================================
+I21900
+NOV 22, 2026  9:51 AM
+
+TANK CHART SECURITY
+DISABLED
+
+======================================================================
+I23700
+======================================================================
+I23700
+NOV 22, 2026  9:51 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+PRODUCT INVENTORY REPORT
+
+TANK   PRODUCT LABEL            VOLUME     TC VOLUME
+
+  1  UNLEADED                     8924          8842
+                     TOTAL:       8924          8842
+
+  2  SUPER                        3179          3146
+                     TOTAL:       3179          3146
+
+  3  DIESEL                      10368         10306
+                     TOTAL:      10368         10306
+
+======================================================================
+I23800
+======================================================================
+I23800
+NOV 22, 2026  9:51 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+SIPHON MANIFOLDED INVENTORY REPORT
+
+TANK   PRODUCT LABEL          VOLUME     TC VOLUME
+
+  1  UNLEADED                     8924          8842
+                     TOTAL:       8924          8842
+
+  2  SUPER                        3179          3146
+                     TOTAL:       3179          3146
+
+  3  DIESEL                      10368         10306
+                     TOTAL:      10368         10306
+
+======================================================================
+I23900
+======================================================================
+I23900
+NOV 22, 2026  9:51 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+MANIFOLDED DELIVERY REPORT
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                 
+DATE / TIME             GALLONS TC GALLONS
+NOV 21, 2026  9:39 AM      6965       6944
+NOV 10, 2026  9:02 AM      6838       6762
+NOV  3, 2026  7:20 AM      5478       5422
+OCT 28, 2026  7:34 AM      6715       6665
+OCT 18, 2026  2:02 PM      2687       2642
+OCT 18, 2026  1:47 PM      3968       3898
+OCT 12, 2026  8:32 AM      6901       6809
+OCT  6, 2026  3:29 PM      6851       6700
+SEP 30, 2026 10:27 AM      6716       6621
+SEP 23, 2026  8:18 PM      7336       7247
+
+
+TANK   PRODUCT LABEL          
+ 2     SUPER                    
+DATE / TIME             GALLONS TC GALLONS
+NOV 21, 2026  9:33 AM      1725       1708
+NOV 10, 2026  9:06 AM      1887       1862
+NOV  3, 2026  7:23 AM      1922       1896
+OCT 28, 2026  7:47 AM      1789       1768
+OCT 18, 2026  2:13 PM      1787       1757
+OCT 12, 2026  8:34 AM      1721       1689
+OCT  6, 2026  3:23 PM      1717       1685
+SEP 30, 2026 10:55 AM      1703       1674
+SEP 23, 2026  8:19 PM       971        957
+SEP 17, 2026  9:20 PM      2635       2593
+
+
+TANK   PRODUCT LABEL          
+ 3     DIESEL                   
+DATE / TIME             GALLONS TC GALLONS
+NOV 21, 2026 11:57 AM      7366       7331
+NOV 17, 2026 11:55 AM      7064       7017
+NOV 11, 2026 10:15 PM      6886       6843
+NOV  7, 2026  7:31 AM      7480       7443
+NOV  3, 2026  4:42 AM      7841       7779
+OCT 29, 2026  3:45 PM      7487       7418
+OCT 23, 2026  8:33 PM      4180       4156
+OCT 23, 2026  8:20 PM      3485       3450
+OCT 20, 2026 11:19 AM      7665       7591
+OCT 16, 2026 10:30 AM      7493       7415
+
+======================================================================
+I25100
+======================================================================
+I25100
+NOV 22, 2026  9:52 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+CSLD TEST RESULTS
+TANK PRODUCT                RESULT
+
+======================================================================
+I28100
+======================================================================
+I28100
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I28200
+======================================================================
+I28200
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I30100
+======================================================================
+I30100
+NOV 22, 2026  9:52 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+LIQUID STATUS REPORT
+
+SENSOR  LOCATION               STATUS
+     1  REG ANN                SENSOR NORMAL
+     2  DISP 1-2               SENSOR NORMAL
+     3  DISP 3-4               SENSOR NORMAL
+     4  DISP 5-6               SENSOR NORMAL
+     5  DISP 7-8               SENSOR NORMAL
+     6  DISP 9-10              SENSOR NORMAL
+     7  VENT BOX               SENSOR NORMAL
+     9  DIESEL STP SUMP        SENSOR NORMAL
+    10  DIESEL FILL SUMP       SENSOR NORMAL
+    11  DIESEL ANNULAR         SENSOR NORMAL
+    12  SUPER STP SUMP         SENSOR NORMAL
+    13  SUPER FILL SUMP        SENSOR NORMAL
+    14  SUPER ANNULAR          SENSOR NORMAL
+    15  REGULAR STP SUMP       SENSOR NORMAL
+    16  REGULAR FILL SUMP      SENSOR NORMAL
+
+======================================================================
+I30200
+======================================================================
+I30200
+NOV 22, 2026  9:52 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+LIQUID ALARM HISTORY REPORT
+
+SENSOR  LOCATION
+     1  REG ANN              
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:37 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     2  DISP 1-2             
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:38 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     3  DISP 3-4             
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:38 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     4  DISP 5-6             
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:39 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     5  DISP 7-8             
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:39 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     6  DISP 9-10            
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:40 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+     7  VENT BOX             
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:41 PM         FUEL ALARM
+        JUL 14, 2025  8:38 AM         FUEL ALARM
+     9  DIESEL STP SUMP      
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:30 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    10  DIESEL FILL SUMP     
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:31 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    11  DIESEL ANNULAR       
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:33 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    12  SUPER STP SUMP       
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:36 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    13  SUPER FILL SUMP      
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:35 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    14  SUPER ANNULAR        
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:35 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    15  REGULAR STP SUMP     
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:36 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+    16  REGULAR FILL SUMP    
+        JUL 16, 2026 12:42 PM         SENSOR OUT ALARM
+        JUL 16, 2026 12:37 PM         FUEL ALARM
+        JUL 14, 2025  8:37 AM         SENSOR OUT ALARM
+
+======================================================================
+I30600
+======================================================================
+I30600
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I30700
+======================================================================
+I30700
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I31100
+======================================================================
+I31100
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I31200
+======================================================================
+I31200
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I31500
+======================================================================
+I31500
+NOV 22, 2026  9:52 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+SMART SENSOR STATUS REPORT
+
+SENSOR  LOCATION               STATUS
+     1  VFM 1-2                SENSOR NORMAL
+     2  VFM 3-4                SENSOR NORMAL
+     3  VFM 5-6                SENSOR NORMAL
+     4  VFM 7-8                SENSOR NORMAL
+     5  VFM 9-10               SENSOR NORMAL
+     6  VPS 3-4                SENSOR NORMAL
+
+======================================================================
+I31600
+======================================================================
+I31600
+NOV 22, 2026  9:52 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+SMART SENSOR ALARM HISTORY REPORT
+
+SENSOR  LOCATION
+     1  VFM 1-2              
+     2  VFM 3-4              
+     3  VFM 5-6              
+     4  VFM 7-8              
+     5  VFM 9-10             
+     6  VPS 3-4
+
+======================================================================
+I31700
+======================================================================
+I31700
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I31800
+======================================================================
+I31800
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I31900
+======================================================================
+I31900
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I32200
+======================================================================
+I32200
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I32300
+======================================================================
+I32300
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I33100
+======================================================================
+I33100
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I33200
+======================================================================
+I33200
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I33300
+======================================================================
+I33300
+NOV 22, 2026  9:52 AM
+SMART SENSOR INSTALL LOG
+
+DATE              SENSOR  SERIAL NUMBER    TYPE
+25-04-14 15:36:37      2        7425     AIR FLOW METER
+25-04-14 15:36:38      3       14985     AIR FLOW METER
+25-04-14 15:36:49      4       14948     AIR FLOW METER
+25-04-14 15:36:51      5       30230     AIR FLOW METER
+25-04-14 15:36:52      6       11479     VAPOR PRESSURE
+25-04-14 15:36:55      1       17273     AIR FLOW METER
+
+======================================================================
+I34100
+======================================================================
+I34100
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I34200
+======================================================================
+I34200
+NOV 22, 2026  9:52 AM
+
+======================================================================
+I34600
+======================================================================
+I34600
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I34700
+======================================================================
+I34700
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I35100
+======================================================================
+I35100
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I35200
+======================================================================
+I35200
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I35300
+======================================================================
+I35300
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I37300
+======================================================================
+I37300
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I37400
+======================================================================
+I37400
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I37500
+======================================================================
+I37500
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38100
+======================================================================
+I38100
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38200
+======================================================================
+I38200
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38300
+======================================================================
+I38300
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38400
+======================================================================
+I38400
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38500
+======================================================================
+I38500
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38600
+======================================================================
+I38600
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38700
+======================================================================
+I38700
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38800
+======================================================================
+I38800
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I38900
+======================================================================
+I38900
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I39100
+======================================================================
+I39100
+NOV 22, 2026  9:53 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+
+TANKER LOAD REPORT
+
+T 1:UNLEADED            
+
+NO START DATE/TIME  VOLUME  TEMP    END DATE/TIME  VOLUME  TEMP   TOTAL
+NO DATA HISTORY
+
+T 2:SUPER               
+
+NO START DATE/TIME  VOLUME  TEMP    END DATE/TIME  VOLUME  TEMP   TOTAL
+NO DATA HISTORY
+
+T 3:DIESEL              
+
+NO START DATE/TIME  VOLUME  TEMP    END DATE/TIME  VOLUME  TEMP   TOTAL
+NO DATA HISTORY
+
+======================================================================
+I39200
+======================================================================
+I39200
+NOV 22, 2026  9:53 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+
+TANKER LOAD REPORT
+
+T 1:UNLEADED            
+
+NO             DATE/TIME       VOLUME  TEMP  TC VOLUME 
+NO DATA HISTORY
+
+T 2:SUPER               
+
+NO             DATE/TIME       VOLUME  TEMP  TC VOLUME 
+NO DATA HISTORY
+
+T 3:DIESEL              
+
+NO             DATE/TIME       VOLUME  TEMP  TC VOLUME 
+NO DATA HISTORY
+
+======================================================================
+I40100
+======================================================================
+I40100
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I40200
+======================================================================
+I40200
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I40300
+======================================================================
+I40300
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I40400
+======================================================================
+I40400
+NOV 22, 2026  9:53 AM
+
+INPUT GENERATOR REPORT
+
+======================================================================
+I40600
+======================================================================
+I40600
+NOV 22, 2026  9:53 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+RELAY   LOCATION               STATUS
+   1    REGULAR SHUTDOWN       CLOSED
+   2    SUPER SHUTDOWN         CLOSED
+   3    DIESEL SHUTDOWN        OPEN
+   4    OVERFILL               OPEN
+
+======================================================================
+I41100
+======================================================================
+I41100
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I41200
+======================================================================
+I41200
+NOV 22, 2026  9:53 AM
+
+======================================================================
+I50100
+======================================================================
+I50100
+NOV 22, 2026  9:54 AM
+
+SYSTEM DATE AND TIME
+
+======================================================================
+I50200
+======================================================================
+I50200
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I50300
+======================================================================
+I50300
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I50400
+======================================================================
+I50400
+NOV 22, 2026  9:54 AM
+
+232 SECURITY CODE
+
+PORT  SECURITY CODE   STATUS
+
+ 1         000000    DISABLED
+ 2         000000    DISABLED
+ 3         000000    DISABLED
+ 4         000000    DISABLED
+ 5         000000    DISABLED
+ 6         000000    DISABLED
+
+======================================================================
+I50500
+======================================================================
+I50500
+NOV 22, 2026  9:54 AM
+
+SYSTEM TYPE AND LANGUAGE FLAG
+
+SYSTEM UNITS
+ U.S.
+SYSTEM LANGUAGE
+ ENGLISH
+SYSTEM DATE/TIME FORMAT
+MON DD YYYY HH:MM:SS xM
+
+======================================================================
+I50600
+======================================================================
+I50600
+NOV 22, 2026  9:54 AM
+
+PERIODIC TEST WARNINGS: DISABLED
+
+======================================================================
+I50700
+======================================================================
+I50700
+NOV 22, 2026  9:54 AM
+
+PERIODIC TEST WARNING: DAYS =  25
+
+======================================================================
+I50800
+======================================================================
+I50800
+NOV 22, 2026  9:54 AM
+
+PERIODIC TEST ALARM: DAYS =  30
+
+======================================================================
+I50900
+======================================================================
+I50900
+NOV 22, 2026  9:54 AM
+
+ANNUAL TEST WARNINGS: DISABLED
+
+======================================================================
+I51000
+======================================================================
+I51000
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I51100
+======================================================================
+I51100
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I51200
+======================================================================
+I51200
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I51300
+======================================================================
+I51300
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I51400
+======================================================================
+I51400
+NOV 22, 2026  9:54 AM
+
+H-PROTOCOL DATA FORMAT
+HEIGHT
+
+======================================================================
+I51500
+======================================================================
+I51500
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I51600
+======================================================================
+I51600
+NOV 22, 2026  9:54 AM
+
+RE-DIRECT LOCAL PRINTOUT
+DISABLED
+
+======================================================================
+I51700
+======================================================================
+I51700
+NOV 22, 2026  9:54 AM
+
+SYSTEM TYPE AND LANGUAGE FLAG
+
+SYSTEM UNITS
+ U.S.
+SYSTEM LANGUAGE
+ ENGLISH
+SYSTEM DATE/TIME FORMAT
+MON DD YYYY HH:MM:SS xM
+
+======================================================================
+I51800
+======================================================================
+I51800
+NOV 22, 2026  9:54 AM
+ALTERNATE LANGUAGE CODE PAGE
+
+CODE PAGE SELECTED:
+ WINDOWS
+
+======================================================================
+I51900
+======================================================================
+I51900
+NOV 22, 2026  9:54 AM
+
+PRECISION TEST DURATION
+HOURS: 12
+
+======================================================================
+I52000
+======================================================================
+I52000
+NOV 22, 2026  9:54 AM
+
+RECEIVER AUTO DIAL TYPE & START TIME
+
+RCVR   LOCATION LABEL       DIAL TYPE   START TIME
+   1                        ON DATE     JAN 27, 2021    DISABLED
+   2                        ON DATE     JAN 27, 2021    DISABLED
+   3                        ON DATE     JAN 27, 2021    DISABLED
+   4                        ON DATE     JAN 27, 2021    DISABLED
+   5                        ON DATE     JAN 27, 2021    DISABLED
+   6                        ON DATE     JAN 27, 2021    DISABLED
+   7                        ON DATE     JAN 27, 2021    DISABLED
+   8   VEEDER ROOT (FMS)    ON DATE     AUG 13, 2026     7:31 AM
+
+======================================================================
+I52100
+======================================================================
+I52100
+NOV 22, 2026  9:54 AM
+
+RECEIVER CONFIGURATION
+
+DEVICE  LABEL                  CONFIGURED
+     1                         OFF
+     2                         OFF
+     3                         OFF
+     4                         OFF
+     5                         OFF
+     6                         OFF
+     7                         OFF
+     8  VEEDER ROOT (FMS)      ON
+
+======================================================================
+I52200
+======================================================================
+I52200
+NOV 22, 2026  9:54 AM
+
+RECEIVER LABEL
+
+DEVICE  LABEL
+     1                         
+     2                         
+     3                         
+     4                         
+     5                         
+     6                         
+     7                         
+     8  VEEDER ROOT (FMS)
+
+======================================================================
+I52300
+======================================================================
+I52300
+NOV 22, 2026  9:54 AM
+
+RECEIVER TELEPHONE NUMBER
+
+RCVR   LOCATION LABEL       PHONE NUMBER
+ 1                                              
+ 2                                              
+ 3                                              
+ 4                                              
+ 5                                              
+ 6                                              
+ 7                                              
+ 8     VEEDER ROOT (FMS)    C54.235.215.175/8100
+
+======================================================================
+I52400
+======================================================================
+I52400
+NOV 22, 2026  9:54 AM
+
+RECEIVER DIALING DESTINATION TYPE
+
+RCVR   LOCATION LABEL       FAX TYPE
+ 1                          COMPUTER
+ 2                          COMPUTER
+ 3                          COMPUTER
+ 4                          COMPUTER
+ 5                          COMPUTER
+ 6                          COMPUTER
+ 7                          COMPUTER
+ 8     VEEDER ROOT (FMS)    COMPUTER
+
+======================================================================
+I52500
+======================================================================
+I52500
+NOV 22, 2026  9:54 AM
+
+RECEIVER MODEM NUMBER TO DIAL
+
+RCVR   LOCATION LABEL       PORT NUMBER
+ 1                              1
+ 2                              1
+ 3                              1
+ 4                              1
+ 5                              1
+ 6                              1
+ 7                              1
+ 8     VEEDER ROOT (FMS)        2
+
+======================================================================
+I52600
+======================================================================
+I52600
+NOV 22, 2026  9:54 AM
+
+RECEIVER RETRY NUMBER
+
+RCVR   LOCATION LABEL       RETRY NUMBER
+ 1                              3
+ 2                              3
+ 3                              3
+ 4                              3
+ 5                              3
+ 6                              3
+ 7                              3
+ 8     VEEDER ROOT (FMS)        5
+
+======================================================================
+I52700
+======================================================================
+I52700
+NOV 22, 2026  9:54 AM
+
+RECEIVER RETRY DELAY TIME
+
+RCVR   LOCATION LABEL       RETRY DELAY
+ 1                              3
+ 2                              3
+ 3                              3
+ 4                              3
+ 5                              3
+ 6                              3
+ 7                              3
+ 8     VEEDER ROOT (FMS)        5
+
+======================================================================
+I52800
+======================================================================
+I52800
+NOV 22, 2026  9:54 AM
+
+RECEIVER CONFIRMATION REPORT FLAG
+
+RCVR   LOCATION LABEL       CONFIRMATION REPORT
+ 1                              OFF
+ 2                              OFF
+ 3                              OFF
+ 4                              OFF
+ 5                              OFF
+ 6                              OFF
+ 7                              OFF
+ 8     VEEDER ROOT (FMS)        OFF
+
+======================================================================
+I52900
+======================================================================
+I52900
+NOV 22, 2026  9:54 AM
+
+ALL PHONES
+
+======================================================================
+I53000
+======================================================================
+I53000
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53100
+======================================================================
+I53100
+NOV 22, 2026  9:54 AM
+
+RS-232 END OF MESSAGE
+DISABLED
+
+======================================================================
+I53200
+======================================================================
+I53200
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53300
+======================================================================
+I53300
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53400
+======================================================================
+I53400
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53500
+======================================================================
+I53500
+NOV 22, 2026  9:54 AM
+
+RECEIVER AUTO COMPUTER MODE HANGUP
+
+RCVR   LOCATION LABEL       METHOD
+ 1                          CHARACTER
+ 2                          CHARACTER
+ 3                          CHARACTER
+ 4                          CHARACTER
+ 5                          CHARACTER
+ 6                          CHARACTER
+ 7                          CHARACTER
+ 8     VEEDER ROOT (FMS)    HANGUP
+
+======================================================================
+I53600
+======================================================================
+I53600
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53700
+======================================================================
+I53700
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53800
+======================================================================
+I53800
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I53900
+======================================================================
+I53900
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I54000
+======================================================================
+I54000
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I54100
+======================================================================
+I54100
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I54200
+======================================================================
+I54200
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I54300
+======================================================================
+I54300
+NOV 22, 2026  9:54 AM
+
+======================================================================
+I54600
+======================================================================
+I54600
+NOV 22, 2026  9:54 AM
+
+TANK PER TST NEEDED WRN: DISABLED
+
+======================================================================
+I54700
+======================================================================
+I54700
+NOV 22, 2026  9:54 AM
+
+TANK PER TST NEEDED WRN: DAYS =  25
+
+======================================================================
+I54800
+======================================================================
+I54800
+NOV 22, 2026  9:55 AM
+
+TANK PER TST NEEDED ALM: DAYS =  30
+
+======================================================================
+I54900
+======================================================================
+I54900
+NOV 22, 2026  9:55 AM
+
+TANK ANN TST NEEDED WRN: DISABLED
+
+======================================================================
+I55000
+======================================================================
+I55000
+NOV 22, 2026  9:55 AM
+
+INVENTORY ALARMS UNITS
+
+CONFIG: STANDARD
+MAX OR LABEL: VOLUME
+HIGH PRODUCT: % MAX
+OVERFILL    : % MAX
+DELIV NEEDED: % MAX
+LOW PRODUCT : VOLUME
+
+======================================================================
+I55100
+======================================================================
+I55100
+NOV 22, 2026  9:55 AM
+
+INVENTORY ALARMS UNITS
+
+CONFIG: STANDARD
+MAX OR LABEL: VOLUME
+HIGH PRODUCT: % MAX
+OVERFILL    : % MAX
+DELIV NEEDED: % MAX
+LOW PRODUCT : VOLUME
+
+======================================================================
+I55300
+======================================================================
+I55300
+NOV 22, 2026  9:55 AM
+
+LINE RE-ENABLE METHOD
+PASS LINE TEST
+
+======================================================================
+I55400
+======================================================================
+I55400
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I55500
+======================================================================
+I55500
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I55600
+======================================================================
+I55600
+NOV 22, 2026  9:55 AM
+
+LINE PER TST NEEDED WRN: DISABLED
+
+======================================================================
+I55700
+======================================================================
+I55700
+NOV 22, 2026  9:55 AM
+
+LINE PER TST NEEDED WRN: DAYS =  25
+
+======================================================================
+I55800
+======================================================================
+I55800
+NOV 22, 2026  9:55 AM
+
+LINE PER TST NEEDED ALM: DAYS =  30
+
+======================================================================
+I55900
+======================================================================
+I55900
+NOV 22, 2026  9:55 AM
+
+LINE ANN TST NEEDED WRN: DISABLED
+
+======================================================================
+I56000
+======================================================================
+I56000
+NOV 22, 2026  9:55 AM
+
+MASS/DENSITY
+
+DISABLED
+
+======================================================================
+I56400
+======================================================================
+I56400
+NOV 22, 2026  9:55 AM
+
+ULLAGE:  90%
+
+======================================================================
+I56500
+======================================================================
+I56500
+NOV 22, 2026  9:55 AM
+
+MAINTENANCE HISTORY
+
+DISABLED
+
+======================================================================
+I56600
+======================================================================
+I56600
+NOV 22, 2026  9:55 AM
+
+SERVICE NOTICE: DISABLED
+
+======================================================================
+I56700
+======================================================================
+I56700
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I56800
+======================================================================
+I56800
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I56900
+======================================================================
+I56900
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I58100
+======================================================================
+I58100
+NOV 22, 2026  9:55 AM
+
+ALARM REDUCTION: DISABLED
+
+======================================================================
+I60100
+======================================================================
+I60100
+NOV 22, 2026  9:55 AM
+
+TANK CONFIGURATION
+
+DEVICE  LABEL                  CONFIGURED
+     1  UNLEADED               ON
+     2  SUPER                  ON
+     3  DIESEL                 ON
+     4                         OFF
+
+======================================================================
+I60200
+======================================================================
+I60200
+NOV 22, 2026  9:55 AM
+
+TANK PRODUCT LABEL
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  
+ 2     SUPER                     
+ 3     DIESEL                    
+ 4
+
+======================================================================
+I60300
+======================================================================
+I60300
+NOV 22, 2026  9:55 AM
+
+TANK PRODUCT CODE
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  1
+ 2     SUPER                     2
+ 3     DIESEL                    3
+ 4                               4
+
+======================================================================
+I60400
+======================================================================
+I60400
+NOV 22, 2026  9:55 AM
+
+TANK FULL VOLUME
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                   12032
+ 2     SUPER                      11763
+ 3     DIESEL                     12032
+ 4                                    0
+
+======================================================================
+I60500
+======================================================================
+I60500
+NOV 22, 2026  9:55 AM
+
+TANK 4 POINT VOLUMES
+
+TANK   PRODUCT LABEL                         GALLONS
+ 1     UNLEADED                     12032    9714    6056    2386
+ 2     SUPER                        11763    9581    5970    2338
+ 3     DIESEL                       12032    9714    6056    2386
+ 4                                      0       0       0       0
+
+======================================================================
+I60600
+======================================================================
+I60600
+NOV 22, 2026  9:55 AM
+
+TANK 20 POINT VOLUMES
+
+TANK   PRODUCT LABEL                         GALLONS
+ 1     UNLEADED                     12032       0       0       0
+                                        0    9714       0       0
+                                        0       0    6056       0
+                                        0       0       0    2386
+                                        0       0       0       0
+ 2     SUPER                        11763       0       0       0
+                                        0    9581       0       0
+                                        0       0    5970       0
+                                        0       0       0    2338
+                                        0       0       0       0
+ 3     DIESEL                       12032       0       0       0
+                                        0    9714       0       0
+                                        0       0    6056       0
+                                        0       0       0    2386
+                                        0       0       0       0
+ 4                                      0       0       0       0
+                                        0       0       0       0
+                                        0       0       0       0
+                                        0       0       0       0
+                                        0       0       0       0
+
+======================================================================
+I60700
+======================================================================
+I60700
+NOV 22, 2026  9:55 AM
+
+TANK DIAMETER
+
+TANK   PRODUCT LABEL             INCHES
+ 1     UNLEADED                   96.00
+ 2     SUPER                      96.00
+ 3     DIESEL                     96.00
+ 4                                 0.00
+
+======================================================================
+I60800
+======================================================================
+I60800
+NOV 22, 2026  9:55 AM
+
+TANK TILT
+
+TANK   PRODUCT LABEL             INCHES
+ 1     UNLEADED                    0.00
+ 2     SUPER                       0.00
+ 3     DIESEL                      0.00
+ 4                                 0.00
+
+======================================================================
+I60900
+======================================================================
+I60900
+NOV 22, 2026  9:55 AM
+
+TANK THERMAL COEFFICIENT
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  0.000700
+ 2     SUPER                     0.000700
+ 3     DIESEL                    0.000450
+ 4                               0.000000
+
+======================================================================
+I61000
+======================================================================
+I61000
+NOV 22, 2026  9:55 AM
+
+TANK DELIVERY DELAY
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  1
+ 2     SUPER                     1
+ 3     DIESEL                    1
+ 4                               1
+
+======================================================================
+I61100
+======================================================================
+I61100
+NOV 22, 2026  9:55 AM
+
+LEAK TEST METHOD
+- - - - - -  - - - - - -
+TEST ON DATE : ALL TANK
+MAY 27, 2011
+START TIME :  8:15 PM
+TEST RATE  :0.20 GAL/HR
+DURATION   : 2  HOURS
+
+TST EARLY STOP:DISABLED
+
+======================================================================
+I61200
+======================================================================
+I61200
+NOV 22, 2026  9:55 AM
+
+TANK MANIFOLDED PARTNERS
+
+TANK   PRODUCT LABEL          SIPHON MANIFOLDED TANKS   LINE MANIFOLDED TANKS   
+ 1     UNLEADED                  NONE                      NONE                
+ 2     SUPER                     NONE                      NONE                
+ 3     DIESEL                    NONE                      NONE                
+ 4                               NONE                      NONE
+
+======================================================================
+I61300
+======================================================================
+I61300
+NOV 22, 2026  9:55 AM
+CSLD PROBABLITY OF DETECTION
+
+======================================================================
+I61400
+======================================================================
+I61400
+NOV 22, 2026  9:55 AM
+CSLD CLIMATE FACTOR
+
+======================================================================
+I61500
+======================================================================
+I61500
+NOV 22, 2026  9:55 AM
+
+TANK   PRODUCT LABEL          METER DATA      
+ 1     UNLEADED                  NO 
+ 2     SUPER                     NO 
+ 3     DIESEL                    NO 
+ 4                               NO
+
+======================================================================
+I61600
+======================================================================
+I61600
+NOV 22, 2026  9:55 AM
+
+TANK   PRODUCT LABEL          CAL UPDATE
+ 1     UNLEADED                  IMMEDIATE
+ 2     SUPER                     IMMEDIATE
+ 3     DIESEL                    IMMEDIATE
+ 4                               IMMEDIATE
+
+======================================================================
+I61700
+======================================================================
+I61700
+NOV 22, 2026  9:55 AM
+CSLD CUSTOM PROBABLITY OF DETECTION
+
+======================================================================
+I61800
+======================================================================
+I61800
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I61900
+======================================================================
+I61900
+NOV 22, 2026  9:55 AM
+
+======================================================================
+I62100
+======================================================================
+I62100
+NOV 22, 2026  9:55 AM
+
+TANK LOW PRODUCT LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                     350
+ 2     SUPER                        350
+ 3     DIESEL                       350
+ 4                                    0
+
+======================================================================
+I62200
+======================================================================
+I62200
+NOV 22, 2026  9:55 AM
+
+TANK HIGH PRODUCT LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                   11430
+ 2     SUPER                      11175
+ 3     DIESEL                     11431
+ 4                                    0
+
+======================================================================
+I62300
+======================================================================
+I62300
+NOV 22, 2026  9:55 AM
+
+TANK OVERFILL LEVEL LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                   10829
+ 2     SUPER                      10587
+ 3     DIESEL                     10829
+ 4                                    0
+
+======================================================================
+I62400
+======================================================================
+I62400
+NOV 22, 2026  9:55 AM
+
+TANK HIGH WATER LEVEL LIMIT
+
+TANK   PRODUCT LABEL             INCHES
+ 1     UNLEADED                   3.0
+ 2     SUPER                      3.0
+ 3     DIESEL                     3.0
+
+======================================================================
+I62500
+======================================================================
+I62500
+NOV 22, 2026  9:55 AM
+
+TANK SUDDEN LOSS LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                      25
+ 2     SUPER                         25
+ 3     DIESEL                        25
+ 4                                   99
+
+======================================================================
+I62600
+======================================================================
+I62600
+NOV 22, 2026  9:55 AM
+
+TANK LEAK ALARM LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                      25
+ 2     SUPER                         25
+ 3     DIESEL                        25
+ 4                                   99
+
+======================================================================
+I62700
+======================================================================
+I62700
+NOV 22, 2026  9:55 AM
+
+TANK HIGH WATER WARNING LIMIT
+
+TANK   PRODUCT LABEL             INCHES
+ 1     UNLEADED                   2.5
+ 2     SUPER                      2.5
+ 3     DIESEL                     4.0
+
+======================================================================
+I62800
+======================================================================
+I62800
+NOV 22, 2026  9:55 AM
+
+TANK MAXIMUM VOLUME LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                   12032
+ 2     SUPER                      11763
+ 3     DIESEL                     12032
+ 4                                    0
+
+======================================================================
+I62900
+======================================================================
+I62900
+NOV 22, 2026  9:55 AM
+
+TANK DELIVERY REQUIRED LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                    1203
+ 2     SUPER                       1176
+ 3     DIESEL                      1203
+ 4                                    0
+
+======================================================================
+I63000
+======================================================================
+I63000
+NOV 22, 2026  9:55 AM
+
+IN-TANK LEAK TEST NOTIFY
+
+TANK   PRODUCT LABEL          TANK TEST NOTIFY: 
+ 1     UNLEADED                       OFF
+ 2     SUPER                          OFF
+ 3     DIESEL                         OFF
+ 4                                    OFF
+
+======================================================================
+I63100
+======================================================================
+I63100
+NOV 22, 2026  9:55 AM
+
+TANK LEAK TEST AVERAGING
+
+TANK   PRODUCT LABEL           ANNUAL    PERIODIC
+ 1     UNLEADED                  OFF        OFF
+ 2     SUPER                     OFF        OFF
+ 3     DIESEL                    OFF        OFF
+ 4                               OFF        OFF
+
+======================================================================
+I63200
+======================================================================
+I63200
+NOV 22, 2026  9:55 AM
+
+TANK TEST SIPHON BREAK
+
+TANK   PRODUCT LABEL          SIPHON BREAK
+ 1     UNLEADED                    OFF
+ 2     SUPER                       OFF
+ 3     DIESEL                      OFF
+ 4                                 OFF
+
+======================================================================
+I63300
+======================================================================
+I63300
+NOV 22, 2026  9:55 AM
+
+LEAK TEST REPORT FORMAT: NORMAL
+
+======================================================================
+I63400
+======================================================================
+I63400
+NOV 22, 2026  9:55 AM
+
+RECONCILIATION WARNING LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                       0
+ 2     SUPER                          0
+ 3     DIESEL                         0
+ 4                                    0
+
+======================================================================
+I63500
+======================================================================
+I63500
+NOV 22, 2026  9:55 AM
+
+RECONCILIATION ALARM LIMIT
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                       1
+ 2     SUPER                          1
+ 3     DIESEL                         1
+ 4                                    1
+
+======================================================================
+I63600
+======================================================================
+I63600
+NOV 22, 2026  9:56 AM
+
+PERIODIC LEAK TEST MIN VOLUME
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                       0
+ 2     SUPER                          0
+ 3     DIESEL                         0
+ 4                                    0
+
+======================================================================
+I63900
+======================================================================
+I63900
+NOV 22, 2026  9:56 AM
+
+ACCU CHART END SHAPE FACTOR
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  
+END FACTOR: NONE
+
+
+ 2     SUPER                     
+END FACTOR: NONE
+
+
+ 3     DIESEL                    
+END FACTOR: NONE
+
+
+ 4                               
+END FACTOR: NONE
+
+======================================================================
+I64200
+======================================================================
+I64200
+NOV 22, 2026  9:56 AM
+
+WATER ALARM FILTER
+
+TANK   PRODUCT LABEL          
+ 1     UNLEADED                  HIGH
+ 2     SUPER                     HIGH
+ 3     DIESEL                    HIGH
+
+======================================================================
+I64800
+======================================================================
+I64800
+NOV 22, 2026  9:56 AM
+
+WATER MINIMUM 
+
+TANK   PRODUCT LABEL          INCHES
+ 1     UNLEADED                0.000
+ 2     SUPER                   0.000
+ 3     DIESEL                  0.000
+
+======================================================================
+I65100
+======================================================================
+I65100
+NOV 22, 2026  9:56 AM
+
+TANK MAX OR LABEL ALARM THRESHOLD
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                    12032
+ 2     SUPER                       11763
+ 3     DIESEL                      12032
+ 4                                     0
+
+======================================================================
+I65200
+======================================================================
+I65200
+NOV 22, 2026  9:56 AM
+
+TANK HIGH PRODUCT ALARM THRESHOLD
+
+TANK   PRODUCT LABEL               % MAX
+ 1     UNLEADED                     95.0
+ 2     SUPER                        95.0
+ 3     DIESEL                       95.0
+ 4                                   0.0
+
+======================================================================
+I65300
+======================================================================
+I65300
+NOV 22, 2026  9:56 AM
+
+TANK OVERFILL ALARM THRESHOLD
+
+TANK   PRODUCT LABEL               % MAX
+ 1     UNLEADED                     90.0
+ 2     SUPER                        90.0
+ 3     DIESEL                       90.0
+ 4                                   0.0
+
+======================================================================
+I65400
+======================================================================
+I65400
+NOV 22, 2026  9:56 AM
+
+TANK DELIVERY NEEDED ALARM THRESHOLD
+
+TANK   PRODUCT LABEL               % MAX
+ 1     UNLEADED                     10.0
+ 2     SUPER                        10.0
+ 3     DIESEL                       10.0
+ 4                                   0.0
+
+======================================================================
+I65500
+======================================================================
+I65500
+NOV 22, 2026  9:56 AM
+
+TANK LOW PRODUCT ALARM THRESHOLD
+
+TANK   PRODUCT LABEL             GALLONS
+ 1     UNLEADED                      350
+ 2     SUPER                         350
+ 3     DIESEL                        350
+ 4                                     0
+
+======================================================================
+I68000
+======================================================================
+I68000
+NOV 22, 2026  9:56 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+FUEL MANAGEMENT SETUP
+
+DELIVERY WARN DAYS:  0.0
+AUTO PRINT: DISABLED
+
+
+FUEL MANAGEMENT AVERAGE SALES (GALLONS)
+
+UNLEADED             ( TANK 1 ) 
+   SUN   MON   TUE   WED   THR   FRI   SAT
+     0     0     0     0     0     0     0
+
+SUPER                ( TANK 2 ) 
+   SUN   MON   TUE   WED   THR   FRI   SAT
+     0     0     0     0     0     0     0
+
+DIESEL               ( TANK 3 ) 
+   SUN   MON   TUE   WED   THR   FRI   SAT
+     0     0     0     0     0     0     0
+
+======================================================================
+I68100
+======================================================================
+I68100
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I68200
+======================================================================
+I68200
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I68300
+======================================================================
+I68300
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I70100
+======================================================================
+I70100
+NOV 22, 2026  9:56 AM
+
+LIQUID CONFIGURATION
+
+DEVICE  LABEL                  CONFIGURED
+     1  REG ANN                ON
+     2  DISP 1-2               ON
+     3  DISP 3-4               ON
+     4  DISP 5-6               ON
+     5  DISP 7-8               ON
+     6  DISP 9-10              ON
+     7  VENT BOX               ON
+     8                         OFF
+     9  DIESEL STP SUMP        ON
+    10  DIESEL FILL SUMP       ON
+    11  DIESEL ANNULAR         ON
+    12  SUPER STP SUMP         ON
+    13  SUPER FILL SUMP        ON
+    14  SUPER ANNULAR          ON
+    15  REGULAR STP SUMP       ON
+    16  REGULAR FILL SUMP      ON
+
+======================================================================
+I70200
+======================================================================
+I70200
+NOV 22, 2026  9:56 AM
+
+LIQUID LABEL
+
+DEVICE  LABEL
+     1  REG ANN                
+     2  DISP 1-2               
+     3  DISP 3-4               
+     4  DISP 5-6               
+     5  DISP 7-8               
+     6  DISP 9-10              
+     7  VENT BOX               
+     8                         
+     9  DIESEL STP SUMP        
+    10  DIESEL FILL SUMP       
+    11  DIESEL ANNULAR         
+    12  SUPER STP SUMP         
+    13  SUPER FILL SUMP        
+    14  SUPER ANNULAR          
+    15  REGULAR STP SUMP       
+    16  REGULAR FILL SUMP
+
+======================================================================
+I70300
+======================================================================
+I70300
+NOV 22, 2026  9:56 AM
+
+LIQUID TYPE
+
+SENSOR  LOCATION               TYPE
+     1  REG ANN                TRI-STATE (SINGLE FLOAT)
+     2  DISP 1-2               TRI-STATE (SINGLE FLOAT)
+     3  DISP 3-4               TRI-STATE (SINGLE FLOAT)
+     4  DISP 5-6               TRI-STATE (SINGLE FLOAT)
+     5  DISP 7-8               TRI-STATE (SINGLE FLOAT)
+     6  DISP 9-10              TRI-STATE (SINGLE FLOAT)
+     7  VENT BOX               TRI-STATE (SINGLE FLOAT)
+     8                         TRI-STATE (SINGLE FLOAT)
+     9  DIESEL STP SUMP        TRI-STATE (SINGLE FLOAT)
+    10  DIESEL FILL SUMP       TRI-STATE (SINGLE FLOAT)
+    11  DIESEL ANNULAR         TRI-STATE (SINGLE FLOAT)
+    12  SUPER STP SUMP         TRI-STATE (SINGLE FLOAT)
+    13  SUPER FILL SUMP        TRI-STATE (SINGLE FLOAT)
+    14  SUPER ANNULAR          TRI-STATE (SINGLE FLOAT)
+    15  REGULAR STP SUMP       TRI-STATE (SINGLE FLOAT)
+    16  REGULAR FILL SUMP      TRI-STATE (SINGLE FLOAT)
+
+======================================================================
+I70400
+======================================================================
+I70400
+NOV 22, 2026  9:56 AM
+
+LIQUID CATEGORY
+
+SENSOR  LOCATION               CATEGORY
+     1  REG ANN                ANNULAR SPACE
+     2  DISP 1-2               DISPENSER PAN
+     3  DISP 3-4               DISPENSER PAN
+     4  DISP 5-6               DISPENSER PAN
+     5  DISP 7-8               DISPENSER PAN
+     6  DISP 9-10              DISPENSER PAN
+     7  VENT BOX               DISPENSER PAN
+     8                         STP SUMP
+     9  DIESEL STP SUMP        STP SUMP
+    10  DIESEL FILL SUMP       PIPING SUMP
+    11  DIESEL ANNULAR         ANNULAR SPACE
+    12  SUPER STP SUMP         STP SUMP
+    13  SUPER FILL SUMP        PIPING SUMP
+    14  SUPER ANNULAR          ANNULAR SPACE
+    15  REGULAR STP SUMP       STP SUMP
+    16  REGULAR FILL SUMP      PIPING SUMP
+
+======================================================================
+I70600
+======================================================================
+I70600
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I70700
+======================================================================
+I70700
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I70800
+======================================================================
+I70800
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I70900
+======================================================================
+I70900
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I71100
+======================================================================
+I71100
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I71200
+======================================================================
+I71200
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I71300
+======================================================================
+I71300
+NOV 22, 2026  9:56 AM
+
+======================================================================
+I72100
+======================================================================
+I72100
+NOV 22, 2026  9:56 AM
+
+SMART SENSOR CONFIGURATION
+
+DEVICE  LABEL                  CONFIGURED
+     1  VFM 1-2                ON
+     2  VFM 3-4                ON
+     3  VFM 5-6                ON
+     4  VFM 7-8                ON
+     5  VFM 9-10               ON
+     6  VPS 3-4                ON
+     7                         OFF
+     8                         OFF
+
+======================================================================
+I72200
+======================================================================
+I72200
+NOV 22, 2026  9:56 AM
+
+SMART SENSOR LABEL
+
+DEVICE  LABEL
+     1  VFM 1-2                
+     2  VFM 3-4                
+     3  VFM 5-6                
+     4  VFM 7-8                
+     5  VFM 9-10               
+     6  VPS 3-4                
+     7                         
+     8
+
+======================================================================
+I72300
+======================================================================
+I72300
+NOV 22, 2026  9:56 AM
+
+881283 SM SERVICE ST
+16435 S. FIGUEROA ST
+GARDENA CA 90248    
+310 532-5663        
+
+
+
+SMARTSENSOR ASSIGNMENT 
+DEVICE    LABEL                 CATEGORY
+01        VFM 1-2               AIR FLOW METER
+02        VFM 3-4               AIR FLOW METER
+03        VFM 5-6               AIR FLOW METER
+04        VFM 7-8               AIR FLOW METER
+05        VFM 9-10              AIR FLOW METER
+06        VPS 3-4               VAPOR PRESSURE
+07                              UNKNOWN
+08                              UNKNOWN
+09                              UNKNOWN
+10                              UNKNOWN
+11                              UNKNOWN
+12                              UNKNOWN
+13                              UNKNOWN
+14                              UNKNOWN
+15                              UNKNOWN
+16                              UNKNOWN
+17                              UNKNOWN
+18                              UNKNOWN
+19                              UNKNOWN
+20                              UNKNOWN
+21                              UNKNOWN
+22                              UNKNOWN
+23                              UNKNOWN
+24                              UNKNOWN
+25                              UNKNOWN
+26                              UNKNOWN
+27                              UNKNOWN
+28                              UNKNOWN
+29                              UNKNOWN
+30                              UNKNOWN
+31                              UNKNOWN
+32                              UNKNOWN
+33                              UNKNOWN
+34                              UNKNOWN
+35                              UNKNOWN
+36                              UNKNOWN
+37                              UNKNOWN
+38                              UNKNOWN
+39                              UNKNOWN
+40                              UNKNOWN
+
+======================================================================
+I72400
+======================================================================
+I72400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I72500
+======================================================================
+I72500
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I72600
+======================================================================
+I72600
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I72700
+======================================================================
+I72700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I72800
+======================================================================
+I72800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I72900
+======================================================================
+I72900
+NOV 22, 2026  9:57 AM
+
+VACUUM SENSOR PUMP NUMBER
+
+DEVICE    LABEL                 PUMP NUMBER
+
+======================================================================
+I73100
+======================================================================
+I73100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I73200
+======================================================================
+I73200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I73300
+======================================================================
+I73300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I73400
+======================================================================
+I73400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74100
+======================================================================
+I74100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74200
+======================================================================
+I74200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74300
+======================================================================
+I74300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74400
+======================================================================
+I74400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74600
+======================================================================
+I74600
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74700
+======================================================================
+I74700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74800
+======================================================================
+I74800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I74900
+======================================================================
+I74900
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75100
+======================================================================
+I75100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75200
+======================================================================
+I75200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75300
+======================================================================
+I75300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75400
+======================================================================
+I75400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75500
+======================================================================
+I75500
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75600
+======================================================================
+I75600
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75700
+======================================================================
+I75700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75800
+======================================================================
+I75800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I75900
+======================================================================
+I75900
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I76000
+======================================================================
+I76000
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I76100
+======================================================================
+I76100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I76200
+======================================================================
+I76200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77100
+======================================================================
+I77100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77200
+======================================================================
+I77200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77300
+======================================================================
+I77300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77400
+======================================================================
+I77400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77500
+======================================================================
+I77500
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77600
+======================================================================
+I77600
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77700
+======================================================================
+I77700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77800
+======================================================================
+I77800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I77900
+======================================================================
+I77900
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78000
+======================================================================
+I78000
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78100
+======================================================================
+I78100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78200
+======================================================================
+I78200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78300
+======================================================================
+I78300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78400
+======================================================================
+I78400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78500
+======================================================================
+I78500
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78600
+======================================================================
+I78600
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78700
+======================================================================
+I78700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78800
+======================================================================
+I78800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I78900
+======================================================================
+I78900
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79000
+======================================================================
+I79000
+NOV 22, 2026  9:57 AM
+
+EDIM:1 VR:349866-001-A   TD:15.10.21.11.28
+
+======================================================================
+I79100
+======================================================================
+I79100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79200
+======================================================================
+I79200
+NOV 22, 2026  9:57 AM
+
+DISP. MODULE DATA STRING
+EDIM 1: G
+
+======================================================================
+I79300
+======================================================================
+I79300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79400
+======================================================================
+I79400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79500
+======================================================================
+I79500
+NOV 22, 2026  9:57 AM
+
+PERIODIC RECONCILIATION
+MODE: MONTHLY
+
+======================================================================
+I79600
+======================================================================
+I79600
+NOV 22, 2026  9:57 AM
+
+PERIODIC RECONCILIATION
+LENGTH: 31 DAYS
+
+======================================================================
+I79700
+======================================================================
+I79700
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79800
+======================================================================
+I79800
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I79900
+======================================================================
+I79900
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I80100
+======================================================================
+I80100
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I80200
+======================================================================
+I80200
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I80300
+======================================================================
+I80300
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I80400
+======================================================================
+I80400
+NOV 22, 2026  9:57 AM
+
+======================================================================
+I80600
+======================================================================
+I80600
+NOV 22, 2026  9:57 AM
+
+RELAY CONFIGURATION
+
+DEVICE  LABEL                  CONFIGURED
+     1  REGULAR SHUTDOWN       ON
+     2  SUPER SHUTDOWN         ON
+     3  DIESEL SHUTDOWN        ON
+     4  OVERFILL               ON
+
+======================================================================
+I80700
+======================================================================
+I80700
+NOV 22, 2026  9:57 AM
+
+RELAY LABEL
+
+DEVICE  LABEL
+     1  REGULAR SHUTDOWN       
+     2  SUPER SHUTDOWN         
+     3  DIESEL SHUTDOWN        
+     4  OVERFILL
+
+======================================================================
+I80800
+======================================================================
+I80800
+NOV 22, 2026  9:57 AM
+
+RELAY SETUP REPORT
+
+R 1:REGULAR SHUTDOWN    
+TYPE:
+  STANDARD
+NORMALLY CLOSED
+
+TANK #:  1
+
+
+IN-TANK ALARMS      
+ T 1:LOW PRODUCT ALARM  
+
+LIQUID SENSOR ALMS  
+ ALL:FUEL ALARM
+ ALL:SENSOR OUT ALARM
+ ALL:SHORT ALARM
+
+ISD SITE ALARMS     
+ ISD GROSS PRES FAIL
+ ISD DEGRD PRES FAIL
+ ISD VAPOR LEAK FAIL
+ ISD SETUP FAIL
+ ISD SENSOR OUT FAIL
+
+ISD HOSE ALARMS     
+ ALL:GROSS COLLECT FAIL
+ ALL:DEGRD COLLECT FAIL
+ ALL:FLOW COLLECT FAIL
+
+======================================================================
+I80900
+======================================================================
+IN-TANK ALARMS      
+ T 2:LOW PRODUCT ALARM  
+
+LIQUID SENSOR ALMS  
+ ALL:FUEL ALARM
+ ALL:SENSOR OUT ALARM
+ ALL:SHORT ALARM
+
+ISD SITE ALARMS     
+ ISD GROSS PRES FAIL
+ ISD DEGRD PRES FAIL
+ ISD VAPOR LEAK FAIL
+ ISD SETUP FAIL
+ ISD SENSOR OUT FAIL
+
+ISD HOSE ALARMS     
+ ALL:GROSS COLLECT FAIL
+ ALL:FLOW COLLECT WARN
+
+======================================================================
+I81000
+======================================================================
+IN-TANK ALARMS      
+ T 3:LOW PRODUCT ALARM  
+
+LIQUID SENSOR ALMS  
+ ALL:FUEL ALARM
+ ALL:SENSOR OUT ALARM
+ ALL:SHORT ALARM
+
+======================================================================
+I81100
+======================================================================
+IN-TANK ALARMS      
+ ALL:OVERFILL ALARM     
+ ALL:HIGH PRODUCT ALARM 
+ ALL:MAX PRODUCT ALARM
+
+======================================================================
+I81200
+======================================================================
+
+
+======================================================================
+I81300
+======================================================================
+
+
+======================================================================
+I85100
+======================================================================
+I85100
+NOV 22, 2026  9:58 AM
+
+RESTORE SETUP DATA: DISABLED
+
+======================================================================
+I85200
+======================================================================
+I85200
+NOV 22, 2026  9:58 AM
+
+SAVE SETUP DATA: DISABLED
+
+======================================================================
+I85300
+======================================================================
+I85300
+NOV 22, 2026  9:58 AM
+
+CLEAR SETUP DATA: DISABLED
+
+======================================================================
+I88100
+======================================================================
+I88100
+NOV 22, 2026  9:58 AM
+
+======================================================================
+I88200
+======================================================================
+I88200
+NOV 22, 2026  9:58 AM
+
+======================================================================
+I88500
+======================================================================
+I88500
+NOV 22, 2026  9:58 AM
+
+======================================================================
+I88600
+======================================================================
+I88600
+NOV 22, 2026  9:59 AM
+
+======================================================================
+I88700
+======================================================================
+I88700
+NOV 22, 2026  9:59 AM
+
+======================================================================
+I88800
+======================================================================
+I88800
+NOV 22, 2026  9:59 AM
+COMM BOARD  : 1 (EDIM )
+ CONNECTION : NONE
+
+COMM BOARD  : 2 (S-SAT )
+ CONNECTION : NONE
+
+COMM BOARD  : 5 (RS-485)
+ CONNECTION : NONE
+
+COMM BOARD  : 6 (RS-232)
+ CONNECTION : NONE
+
+======================================================================
+I88900
+======================================================================
+I88900
+NOV 22, 2026  9:59 AM
+
+======================================================================
+I89100
+======================================================================
+I89100
+NOV 22, 2026  9:59 AM
+
+======================================================================
+I89200
+======================================================================
+I89200
+NOV 22, 2026  9:59 AM
+
+======================================================================
+I90100
+======================================================================
+I90100
+NOV 22, 2026  9:59 AM
+
+                       I/O      RAM     PROM
+SYSTEM BOARD          PASS     PASS     PASS
+
+======================================================================
+I90200
+======================================================================
+I90200
+NOV 22, 2026  9:59 AM
+SOFTWARE REVISION LEVEL
+VERSION 333.06
+SOFTWARE# 346333-100-G  
+CREATED - 14.10.01.16.35
+
+S-MODULE# 330160-004-a
+SYSTEM FEATURES:
+  PERIODIC IN-TANK TESTS
+  ANNUAL IN-TANK TESTS
+  ISD/APM
+
+======================================================================
+I90300
+======================================================================
+I90300
+NOV 22, 2026  9:59 AM
+   PC DIAGNOSTIC DATA   
+  PERIPHERAL CONTROLLER 
+- - - - - -  - - - - - -
+
+PC SWARE# 330269-002-B  
+CREATED - 94.12.16.13.26
+PC ROM CHECKSUM = PASSED
+
+PC RESET COUNTS =     24
+PC COMM ERRORS  =      2
+MC CKSUM ERRS   =      2
+MC->PC COMMS = 759514232
+MC<-PC COMMS = 759519478
+
+======================================================================
+I90400
+======================================================================
+I90400
+NOV 22, 2026  9:59 AM
+ WPLLD DIAGNOSTIC DATA  
+- - - - - -  - - - - - -
+#: 
+
+PC COMM ERRORS  =      0
+
+======================================================================
+I90500
+======================================================================
+I90500
+NOV 22, 2026  9:59 AM
+SOFTWARE REVISION LEVEL
+VERSION 333.06
+SOFTWARE# 346333-100-G  
+CREATED - 14.10.01.16.35
+
+S-MODULE# 330160-004-a
+SYSTEM FEATURES:
+  PERIODIC IN-TANK TESTS
+  ANNUAL IN-TANK TESTS
+  ISD/APM
+
+======================================================================
+I90800
+======================================================================
+I90800
+NOV 22, 2026  9:59 AM
+
+SYSTEM POWER UP TIME = 586 DAYS, 17 HOURS, 30 MINUTES
+
+======================================================================
+I97400
+======================================================================
+8924   66.48     0.0   73.1     3108
+  2   SUPER                    3179   29.97     0.0   74.3     8584
+  3   DIESEL                  10369   76.93     0.0   73.3     1663
+
+
+SUPPORTED: I10100 I10200 I11100 I11200 I11300 I11400 I11500 I12100 I13100 I13200 I20100 I20200 I20300 I20400 I20500 I20600 I20700 I20800 I20900 I21000 I21100 I21200 I21400 I21500 I21600 I21700 I21800 I21900 I23700 I23800 I23900 I25100 I28100 I28200 I30100 I30200 I30600 I30700 I31100 I31200 I31500 I31600 I31700 I31800 I31900 I32200 I32300 I33100 I33200 I33300 I34100 I34200 I34600 I34700 I35100 I35200 I35300 I37300 I37400 I37500 I38100 I38200 I38300 I38400 I38500 I38600 I38700 I38800 I38900 I39100 I39200 I40100 I40200 I40300 I40400 I40600 I41100 I41200 I50100 I50200 I50300 I50400 I50500 I50600 I50700 I50800 I50900 I51000 I51100 I51200 I51300 I51400 I51500 I51600 I51700 I51800 I51900 I52000 I52100 I52200 I52300 I52400 I52500 I52600 I52700 I52800 I52900 I53000 I53100 I53200 I53300 I53400 I53500 I53600 I53700 I53800 I53900 I54000 I54100 I54200 I54300 I54600 I54700 I54800 I54900 I55000 I55100 I55300 I55400 I55500 I55600 I55700 I55800 I55900 I56000 I56400 I56500 I56600 I56700 I56800 I56900 I58100 I60100 I60200 I60300 I60400 I60500 I60600 I60700 I60800 I60900 I61000 I61100 I61200 I61300 I61400 I61500 I61600 I61700 I61800 I61900 I62100 I62200 I62300 I62400 I62500 I62600 I62700 I62800 I62900 I63000 I63100 I63200 I63300 I63400 I63500 I63600 I63900 I64200 I64800 I65100 I65200 I65300 I65400 I65500 I68000 I68100 I68200 I68300 I70100 I70200 I70300 I70400 I70600 I70700 I70800 I70900 I71100 I71200 I71300 I72100 I72200 I72300 I72400 I72500 I72600 I72700 I72800 I72900 I73100 I73200 I73300 I73400 I74100 I74200 I74300 I74400 I74600 I74700 I74800 I74900 I75100 I75200 I75300 I75400 I75500 I75600 I75700 I75800 I75900 I76000 I76100 I76200 I77100 I77200 I77300 I77400 I77500 I77600 I77700 I77800 I77900 I78000 I78100 I78200 I78300 I78400 I78500 I78600 I78700 I78800 I78900 I79000 I79100 I79200 I79300 I79400 I79500 I79600 I79700 I79800 I79900 I80100 I80200 I80300 I80400 I80600 I80700 I80800 I80900 I81000 I81100 I81200 I81300 I85100 I85200 I85300 I88100 I88200 I88500 I88600 I88700 I88800 I88900 I89100 I89200 I90100 I90200 I90300 I90400 I90500 I90800 I97400
+ERRORS/NO RESPONSE: I11900 I21300 I22100 I22200 I22500 I22600 I22700
+UNSUPPORTED COUNT: 600

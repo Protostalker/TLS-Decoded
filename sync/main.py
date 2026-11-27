@@ -561,12 +561,68 @@ def apply_pending_update_check_request(engine: sqlalchemy.Engine, client: httpx.
 
     try:
         set_setting(engine, "update_check_requested_at", datetime.now(tz=timezone.utc).isoformat())
+        # source=cloud: the host agent runs cloud requests even when this
+        # station's automatic schedule is off (cloud force). The local
+        # toggle only governs the schedule.
+        set_setting(engine, "update_check_request_source", "cloud")
         client.post(f"{cloud_url}/ingest/update-check-request/ack", headers=headers, timeout=15.0)
         logger.info("Cloud requested an update check — flagged locally for the updater's next tick.")
         return True
     except Exception:
         logger.exception("Failed to record/ack the cloud's update-check request — will retry next tick")
         return False
+
+
+# ── Update status, relayed up to the cloud admin page ──────────────────────
+#
+# The host update agent writes its state into the local settings table
+# (update_* keys, see api/routers/settings.py). This forwards a compact copy
+# to the cloud whenever it changes (or every 10 min as a keepalive), so the
+# Cloud Utility's Admin -> Stations table can show what each station is
+# running, whether its agent is alive, and how the last update went.
+# Best-effort: a failure here never affects data sync.
+
+UPDATE_STATUS_KEYS = (
+    "update_check_enabled", "update_check_interval_days", "update_state",
+    "update_current_ref", "update_current_version", "update_last_result",
+    "update_last_checked_at", "update_last_applied_at", "update_available_ref",
+    "update_bad_ref", "update_agent_last_seen_at", "update_agent_mode",
+    "update_agent_version", "update_agent_host",
+)
+_last_update_status: dict = {"payload": None, "sent_at": None}
+
+
+def push_update_status(engine: sqlalchemy.Engine, client: httpx.Client, cloud_url: str, headers: dict) -> None:
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text("SELECT key, value FROM settings WHERE key = ANY(:keys)"),
+                {"keys": list(UPDATE_STATUS_KEYS)},
+            ).fetchall()
+        payload = {r.key: (r.value or "") for r in rows}
+    except Exception:
+        logger.debug("Could not read update_* settings", exc_info=True)
+        return
+    if not payload:
+        return
+    # Heartbeat timestamps change every 30s; leave them out of the
+    # "did anything change" comparison so we don't push on every tick.
+    compare = {k: v for k, v in payload.items() if k != "update_agent_last_seen_at"}
+    now = datetime.now(tz=timezone.utc)
+    sent_at = _last_update_status["sent_at"]
+    if compare == _last_update_status["payload"] and sent_at and (now - sent_at) < timedelta(minutes=10):
+        return
+    try:
+        resp = client.post(f"{cloud_url}/ingest/update-status", headers=headers, json=payload, timeout=15.0)
+        if resp.status_code == 404:
+            # Older cloud-api without this endpoint. Back off for the full
+            # keepalive window instead of retrying every tick.
+            _last_update_status.update(payload=compare, sent_at=now)
+            return
+        resp.raise_for_status()
+        _last_update_status.update(payload=compare, sent_at=now)
+    except httpx.HTTPError as exc:
+        logger.debug("Could not push update status: %s", exc)
 
 
 # ── One sync cycle ────────────────────────────────────────────────────────────
@@ -690,6 +746,7 @@ def main() -> None:
         apply_pending_price_updates(engine, client, cs["url"], headers)
         apply_pending_tank_updates(engine, client, cs["url"], headers)
         apply_pending_update_check_request(engine, client, cs["url"], headers)
+        push_update_status(engine, client, cs["url"], headers)
 
         now = datetime.now(tz=timezone.utc)
         due = last_sync_at is None or (now - last_sync_at) >= timedelta(minutes=cs["interval_minutes"])

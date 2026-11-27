@@ -321,6 +321,26 @@ else
   say "Skipped. Run ${BOLD}docker compose up -d --build${RESET} whenever you're ready."
 fi
 
+# ── Update agent (station only) ─────────────────────────────────────────────
+# Without this nothing ever acts on "Check for updates now" or the automatic
+# schedule: the agent is a host process (it runs git + docker compose), not
+# a container. See updater/README.md.
+if [ "$WANT_STATION" = y ]; then
+  head1 "Software update agent"
+  say "  Lets this station update itself (schedule, dashboard button, or cloud admin request),"
+  say "  with automatic rollback if a new release doesn't come up healthy."
+  ask_yn INSTALL_AGENT "Install the update agent as a systemd service now? (needs sudo)" y
+  if [ "$INSTALL_AGENT" = y ]; then
+    if sudo bash "$(pwd)/updater/install-agent.sh"; then
+      ok "Update agent installed."
+    else
+      warn "Agent install failed; run: sudo bash updater/install-agent.sh."
+    fi
+  else
+    say "  Skipped. Run ${BOLD}sudo bash updater/install-agent.sh${RESET} later to enable updates."
+  fi
+fi
+
 say ""
 say "${DIM}Re-run ./install.sh any time to change deployment mode, rotate secrets,"
 say "or reconfigure ports — it's non-destructive to your data either way.${RESET}"

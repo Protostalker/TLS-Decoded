@@ -321,18 +321,27 @@ export default function SettingsPanel({ open, onClose }) {
     update_check_enabled: updateCheckEnabled,
     update_check_interval_days: updateCheckIntervalDays,
   }, updateCheckEnabled
-    ? 'Update checking enabled — see updater/README.md to wire up the recurring check (hourly cron/Task Scheduler entry).'
-    : 'Update checking disabled.')
+    ? (settings?.update_agent_online
+        ? 'Automatic update checks enabled.'
+        : 'Automatic update checks enabled, but the update agent is not running on this PC yet. See the note below.')
+    : 'Automatic update checks disabled. "Check for updates now" still works.')
 
   const handleCheckForUpdatesNow = async () => {
     setCheckingNow(true); setStatus(null)
     try {
       const r = await api.checkForUpdatesNow()
       setStatus(r.status === 'requested'
-        ? { type: 'ok', msg: 'Check requested — picked up on the updater’s next run (see updater/README.md for the schedule).' }
-        : { type: 'error', msg: r.detail || 'Enable update checking above first.' })
+        ? { type: 'ok', msg: 'Check requested. The update agent picks it up within about 30 seconds.' }
+        : { type: 'error', msg: r.detail || 'Could not request a check.' })
       const s = await api.settings()
       setSettings(s)
+      // Poll a little faster for a couple of minutes so progress shows.
+      let n = 0
+      const t = setInterval(() => {
+        n += 1
+        api.settings().then(setSettings).catch(() => {})
+        if (n >= 12) clearInterval(t)
+      }, 10_000)
     } catch (e) {
       setStatus({ type: 'error', msg: e.message })
     } finally {
@@ -851,8 +860,10 @@ export default function SettingsPanel({ open, onClose }) {
 
             <div style={{ borderTop: '1px solid var(--brand-border, #2d3348)', margin: '4px 0 20px' }} />
 
-            {/* Software updates — opt-in, independent of licensing (there is
-                none on this side) and of cloud sync. See updater/README.md. */}
+            {/* Software updates. The toggle controls the automatic schedule
+                only; "Check now" (here or from the cloud admin page) always
+                runs. The host update agent does the actual work, see
+                updater/README.md. */}
             <div style={row}>
               <label style={{ ...label, display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <input
@@ -860,14 +871,13 @@ export default function SettingsPanel({ open, onClose }) {
                   checked={updateCheckEnabled}
                   onChange={e => setUpdateCheckEnabled(e.target.checked)}
                 />
-                Check for software updates
+                Check for software updates automatically
               </label>
               <div style={hint}>
-                Off by default. When on, a script on this station's host checks for new releases
-                (git pull + rebuild) on the interval below — see updater/README.md for how to wire
-                up the recurring check. Fully independent of Cloud sync and of any Cloud Utility
-                license: this station can opt into free updates whether or not it's connected to a
-                cloud hub at all.
+                When on, the update agent on this PC checks for a new release on the interval below and
+                installs it (git pull + rebuild, with automatic rollback if the new version doesn't come up
+                healthy). When off, nothing updates on its own, but "Check for updates now" and a request
+                from the cloud admin page still work. Independent of Cloud sync and of any license.
               </div>
 
               <div style={{ marginTop: 10 }}>
@@ -889,16 +899,38 @@ export default function SettingsPanel({ open, onClose }) {
               </button>
 
               <button
-                disabled={checkingNow || !updateCheckEnabled}
+                disabled={checkingNow || ['checking', 'updating'].includes(settings.update_state)}
                 style={{ ...btn(false), width: '100%', marginTop: 8 }}
                 onClick={handleCheckForUpdatesNow}
-                title={!updateCheckEnabled ? 'Enable update checking above first' : undefined}
               >
-                {checkingNow ? 'Requesting…' : '⚡ Check for updates now'}
+                {checkingNow ? 'Requesting…'
+                  : settings.update_state === 'updating' ? 'Updating…'
+                  : settings.update_state === 'checking' ? 'Checking…'
+                  : '⚡ Check for updates now'}
               </button>
 
-              <div style={{ marginTop: 10, fontSize: 11, color: 'var(--brand-text-dim, #94a3b8)' }}>
-                {settings.update_current_ref && <div>Running: <code style={{ fontFamily: 'monospace' }}>{settings.update_current_ref}</code></div>}
+              <div style={{ marginTop: 10, fontSize: 11, color: 'var(--brand-text-dim, #94a3b8)', lineHeight: 1.6 }}>
+                <div>
+                  Update agent:{' '}
+                  {settings.update_agent_online
+                    ? <span style={{ color: '#86efac' }}>running{settings.update_agent_mode ? ` (${settings.update_agent_mode}` : ''}{settings.update_agent_version ? ` v${settings.update_agent_version}` : ''}{settings.update_agent_mode ? ')' : ''}</span>
+                    : <span style={{ color: '#fca5a5' }}>
+                        {settings.update_agent_last_seen_at
+                          ? `not running (last seen ${formatDistanceToNow(parseISO(settings.update_agent_last_seen_at), { addSuffix: true })})`
+                          : 'not installed'}
+                      </span>}
+                </div>
+                {!settings.update_agent_online && (
+                  <div style={{ color: '#fde68a' }}>
+                    Nothing will update until the agent runs on this PC. Linux: <code>sudo bash updater/install-agent.sh</code>.
+                    Windows (admin PowerShell): <code>.\updater\install-agent.ps1</code>.
+                  </div>
+                )}
+                {(settings.update_current_version || settings.update_current_ref) && (
+                  <div>Running: <code style={{ fontFamily: 'monospace' }}>{settings.update_current_version || settings.update_current_ref}</code>
+                    {settings.update_available_ref && <span style={{ color: '#fde68a' }}> (available: {settings.update_available_ref})</span>}
+                  </div>
+                )}
                 <div>
                   Last checked: {settings.update_last_checked_at
                     ? formatDistanceToNow(parseISO(settings.update_last_checked_at), { addSuffix: true })
@@ -908,7 +940,16 @@ export default function SettingsPanel({ open, onClose }) {
                 {settings.update_last_applied_at && (
                   <div>Last updated: {formatDistanceToNow(parseISO(settings.update_last_applied_at), { addSuffix: true })}</div>
                 )}
-                {settings.update_check_pending && <div style={{ color: '#fde68a' }}>A check is queued for the updater's next run.</div>}
+                {['blocked', 'failed', 'rolled_back'].includes(settings.update_state) && (
+                  <div style={{ color: settings.update_state === 'rolled_back' ? '#fdba74' : '#fca5a5' }}>
+                    Status: {settings.update_state.replace('_', ' ')}
+                  </div>
+                )}
+                {settings.update_check_pending && (
+                  <div style={{ color: '#fde68a' }}>
+                    A check is queued{settings.update_check_request_source === 'cloud' ? ' (requested from the cloud)' : ''}.
+                  </div>
+                )}
               </div>
             </div>
 

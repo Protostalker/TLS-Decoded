@@ -946,14 +946,14 @@ def list_tank_updates(
 @router.get("/stations/{station_id}/forecast")
 def station_forecast(
     station_id: int,
-    range: str = Query("24h", pattern="^(" + "|".join(FORECAST_RANGES) + ")$"),
+    range_key: str = Query("24h", alias="range", pattern="^(" + "|".join(FORECAST_RANGES) + ")$"),
     user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
     station = require_station_access(station_id, db, user)
     tz = station_tz(station)
     now = datetime.now(tz=timezone.utc)
-    past_h, future_h, step_h = FORECAST_RANGES[range]
-    anchor, grid = window_grid(now, range, tz)
+    past_h, future_h, step_h = FORECAST_RANGES[range_key]
+    anchor, grid = window_grid(now, range_key, tz)
     since = min(grid[0], now - timedelta(days=PROFILE_DAYS)) - timedelta(hours=3)
 
     # Holiday tagging (see holidays.py / forecast.py's module docstring).
@@ -1034,7 +1034,7 @@ def station_forecast(
 
     return {
         "station_id": station.id,
-        "range": range,
+        "range": range_key,
         "past_hours": past_h,
         "future_hours": future_h,
         "step_hours": step_h,

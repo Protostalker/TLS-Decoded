@@ -56,6 +56,11 @@ services:
       LICENSE_SERVER_URL: ${LICENSE_SERVER_URL:-http://license-server:8000}
       LICENSE_CHECK_INTERVAL_HOURS: ${LICENSE_CHECK_INTERVAL_HOURS:-24}
       LICENSE_GRACE_DAYS: ${LICENSE_GRACE_DAYS:-45}
+      # ESP32 edge-device firmware images (Admin -> Devices -> Firmware).
+      # On a named volume so a rebuild/redeploy of cloud-api keeps them.
+      FIRMWARE_DIR: /data/firmware
+    volumes:
+      - firmware_data:/data/firmware
     ports:
       - "${CLOUD_API_PORT:-8100}:8000"
     restart: unless-stopped
@@ -102,3 +107,4 @@ services:
 volumes:
   cloud_pgdata:
   license_data:
+  firmware_data:

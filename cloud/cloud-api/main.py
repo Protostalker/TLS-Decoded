@@ -16,7 +16,7 @@ import licensing
 from auth import hash_secret
 from database import Base, engine, get_db
 from models import Customer, FuelOrder, Notification, PushSubscription, User
-from routers import admin, auth_router, driver, fleet, ingest, license as license_router, notifications, push, stations, supplier
+from routers import admin, auth_router, devices, driver, fleet, ingest, license as license_router, notifications, push, stations, supplier
 
 logger = logging.getLogger("cloud-api.main")
 
@@ -221,6 +221,8 @@ def _migrate_schema() -> None:
         # Licensing — Cloud Utility only, see models.CloudLicenseState / licensing.py.
         conn.execute(text("ALTER TABLE stations ADD COLUMN IF NOT EXISTS update_check_requested_at TIMESTAMPTZ"))
         conn.execute(text("ALTER TABLE stations ADD COLUMN IF NOT EXISTS update_check_acked_at TIMESTAMPTZ"))
+        conn.execute(text("ALTER TABLE stations ADD COLUMN IF NOT EXISTS update_status_json TEXT"))
+        conn.execute(text("ALTER TABLE stations ADD COLUMN IF NOT EXISTS update_status_at TIMESTAMPTZ"))
         # Remote tank-config / grade correction (cloud -> station), built on
         # the same queue+pull pattern as pending_price_updates. create_all
         # makes the table for a fresh DB; this keeps an older-image DB in sync.
@@ -309,6 +311,8 @@ def _bootstrap_admin() -> None:
 
 # ── Routers ───────────────────────────────────────────────────────────────────
 app.include_router(ingest.router)                         # /ingest/* — device-credential auth
+app.include_router(devices.ingest_router)                 # /ingest/device/*, /ingest/firmware/* — ESP32 edge devices
+app.include_router(devices.admin_router, prefix="/api")   # /api/admin/devices, /api/admin/firmware — T3
 app.include_router(auth_router.router, prefix="/api")     # /api/auth/* — T2 login
 app.include_router(stations.router, prefix="/api")        # /api/me/*, /api/stations/* — T1 + T2
 app.include_router(admin.router, prefix="/api")           # /api/admin/* — T3

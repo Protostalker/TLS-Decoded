@@ -168,6 +168,8 @@ class StationOut(BaseModel):
     brand_logo_data_url: Optional[str] = None
     update_check_requested_at: Optional[datetime] = None
     update_check_acked_at: Optional[datetime] = None
+    update_status: Optional[dict] = None
+    update_status_at: Optional[datetime] = None
 
 
 class StationCreate(BaseModel):

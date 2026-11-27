@@ -106,52 +106,39 @@ license it holds* — `LICENSE_SERVER_URL`, `LICENSE_GRACE_DAYS`,
 `LICENSE_CHECK_INTERVAL_HOURS` — stay env-only; there's no reasonable
 "submit this in a form" story for those.
 
-## 3. Update mechanism (Local Instance, opt-in)
+## 3. Update mechanism (Local Instance)
 
-Per your answer: auto-check every N days (default 7), `git pull` +
-`docker compose up -d --build`, plus a manual/remote trigger path.
+**v2 (Nov 2026).** v1 never actually ran on any station: it was a one-shot
+script that needed a hand-made cron / Task Scheduler entry, and nothing
+created one. v2 is a long-running host **update agent**; full details and
+the v1 -> v2 fix list are in `updater/README.md`. Summary:
 
-- `updater/check_for_updates.py` — runs **on the host**, not in a
-  container (see the file's docstring and `updater/README.md` for why: the
-  container-with-a-docker-socket approach hits a real bind-mount-path
-  problem that isn't worth solving for v1). Wired up via cron/systemd
-  timer/Task Scheduler.
-- Toggle + interval live in the local `settings` table
-  (`update_check_enabled`, default **off**; `update_check_interval_days`,
-  default 7), editable from the dashboard's Settings page — same
-  live-without-restart pattern as everything else there. Independent of
-  cloud sync and of any Cloud Utility license, per spec.
-- **Remote/manual trigger**: an admin's "Check for updates" click in the
-  Cloud Utility (Admin -> Stations) sets `Station.update_check_requested_at`.
-  The station's own `sync` container — already polling on its normal
-  interval, device-credential auth — picks that up
-  (`apply_pending_update_check_request` in `sync/main.py`) and writes the
-  local check-now flag. **No inbound connection to any station, ever** —
-  same pull-only shape as the existing `PendingPriceUpdate` mechanism.
-  This only actually fires a check if the station has update-checking
-  enabled locally; the remote trigger can't turn the feature on for someone.
+- `updater/check_for_updates.py --daemon`, installed as a systemd service
+  (`updater/install-agent.sh`, offered by `install.sh`) or a Windows
+  Scheduled Task (`updater/install-agent.ps1`). Polls the local API every
+  30 s and heartbeats, so the dashboard and the cloud can see whether it's
+  alive.
+- Each update: fast-forward only, build before swapping containers, health
+  check on `/api/health`, automatic rollback and skip-list for a bad
+  release. Refuses (reports "blocked") on local commits or edited tracked
+  files instead of merging.
+- Triggers: automatic schedule (`update_check_enabled`, default **off**,
+  every `update_check_interval_days`, default 7); local "Check for updates
+  now" button; cloud Admin -> Stations "Check for updates". **The toggle
+  only controls the schedule. Both buttons always run (cloud force),**
+  per Raffi's Nov 2026 decision. The cloud path is still pull-only: cloud
+  sets a flag, the station's sync container picks it up and writes the
+  local request with `source=cloud`.
+- Status flows back up: sync relays the agent's `update_*` settings to
+  `POST /ingest/update-status`, shown in Admin -> Stations -> Software.
 
-### Deviations from the original spec — flagging for sign-off
+### Remaining deviations from the original spec
 
-1. **No signed-package verification.** The spec called for a
-   signed-manifest/package + a separate update-signing key. This build
-   trusts `git pull` directly (the repo's normal HTTPS/SSH access control)
-   instead — simpler, matches how `update.sh`/`update.bat` already work,
-   and avoids standing up a second signing key for a feature the "don't
-   over-build initially" guidance suggested keeping minimal. If you want
-   package signing after all, that's a scoped follow-up (manifest endpoint
-   + signature check before `git pull`), not a rewrite.
-2. **Host-level script instead of a container.** `check_for_updates.py`
-   runs via cron/systemd/Task Scheduler, not as a Compose service — see
-   `updater/README.md`'s docstring for the specific docker-socket
-   bind-mount problem this sidesteps.
-3. **Auto-apply, not notify-then-click.** Per your answer ("auto-check…
-   and do a git pull, and docker compose up -d --build"), enabling update
-   checking means it pulls and rebuilds on its own schedule once due — not
-   the more conservative "notify operator, they click apply" the original
-   spec's section 3.3 offered as the safer v1. The manual "Check for
-   updates now" button still works as a fully manual trigger if you'd
-   rather not wire up the recurring cron/timer at all.
+1. **No signed-package verification.** Trust is the repo's own HTTPS/SSH
+   access (git), not a separate signing key. Scoped follow-up if wanted.
+2. **Host-level agent instead of a container**, for the bind-mount and
+   self-rebuild reasons in the agent's docstring.
+3. **Auto-apply, not notify-then-click**, when the schedule is on.
 
 ## What to configure before using any of this
 
@@ -166,9 +153,10 @@ Per your answer: auto-check every N days (default 7), `git pull` +
   License** in the cloud frontend — no need to put it in an env var at all
   unless you want it pre-seeded before first login. See `.env.example` /
   `cloud/.env.cloud.example` for the full var list with comments.
-- To enable update-checking on a station: Settings -> "Check for software
-  updates" (off by default), then wire up the recurring check per
-  `updater/README.md`.
+- To enable updates on a station: install the agent
+  (`sudo bash updater/install-agent.sh` or `.\updater\install-agent.ps1`),
+  then optionally turn on the automatic schedule in Settings -> Software
+  updates. Manual and cloud-requested checks work as soon as the agent runs.
 
 ## Suggested build-order status
 
@@ -178,7 +166,6 @@ Per your answer: auto-check every N days (default 7), `git pull` +
 4. Update-manifest / check endpoint — simplified per section 3's
    deviations above (no separate manifest endpoint; the updater compares
    git HEAD directly).
-5. Signature verification + rollback — **not built**, per deviation #1/#3
-   above. No rollback beyond "the old containers keep running if the
-   rebuild fails" (Compose's default behavior, not anything explicit).
+5. Rollback: **built in v2** (health-checked, automatic). Signature
+   verification: still not built, see deviation #1.
 6. Automate the interval + explicit toggle — done (opt-in, off by default).

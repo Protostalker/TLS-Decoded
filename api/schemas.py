@@ -244,6 +244,16 @@ class SettingsOut(BaseModel):
     update_current_ref: str
     update_last_result: str
     update_check_pending: bool  # a check-now request is queued (button or cloud trigger), not yet picked up
+    update_check_request_source: str = ""   # "local" | "cloud" for the pending/last request
+    update_state: str = ""                  # idle | checking | updating | blocked | rolled_back | failed
+    update_current_version: str = ""        # git describe of what's running
+    update_available_ref: str = ""          # remote commit waiting to be applied, if any
+    update_bad_ref: str = ""                # commit that was rolled back; scheduled checks skip it
+    update_agent_last_seen_at: Optional[datetime] = None
+    update_agent_mode: str = ""             # "daemon" | "oneshot"
+    update_agent_version: str = ""
+    update_agent_host: str = ""
+    update_agent_online: bool = False
 
 
 class SettingsUpdate(BaseModel):

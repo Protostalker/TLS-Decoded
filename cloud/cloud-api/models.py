@@ -89,6 +89,11 @@ class Station(Base):
     # network, the station pulls on its own next tick instead.
     update_check_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     update_check_acked_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    # Last update-agent status the station reported (JSON text of its
+    # update_* settings, see sync/main.py's push_update_status and
+    # routers/ingest.py's update_status). Display only.
+    update_status_json: Mapped[str | None] = mapped_column(Text)
+    update_status_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
 
     # Branding — mirrored FROM the station (set locally, Settings ->
     # Branding), never edited from the cloud side. A customer with stations
@@ -645,3 +650,91 @@ class CloudPollLog(Base):
     success: Mapped[bool | None] = mapped_column(Boolean)
     error_message: Mapped[str | None] = mapped_column(Text)
     duration_ms: Mapped[int | None] = mapped_column(Integer)
+
+
+# ── ESP32 edge devices (see routers/devices.py, firmware/esp32/) ─────────────
+
+class EdgeDevice(Base):
+    """
+    A small board (ESP32) that reads a station's TLS console over serial and
+    uploads the raw responses here, replacing the on-site PC + serial
+    adapter. Authenticated with a per-device token (stored hashed, shown
+    once at provisioning, revocable by rotating).
+
+    station_id: which station its readings land on. NULL = provisioned but
+    not assigned yet (readings are stored raw, not decoded into tanks).
+    For a side-by-side pilot next to an existing PC stack, point it at a
+    separate shadow station so the two sources can be compared.
+    """
+    __tablename__ = "edge_devices"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    device_id: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    token_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    name: Mapped[str | None] = mapped_column(Text)
+    station_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("stations.id"))
+    channel: Mapped[str] = mapped_column(Text, nullable=False, default="stable")  # dev | pilot | stable
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    # Remote config pushed down in ingest responses. Bump config_version on
+    # every change; the device applies it when its own version is lower.
+    config_json: Mapped[str | None] = mapped_column(Text)
+    config_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    device_config_version: Mapped[int | None] = mapped_column(Integer)
+
+    # One-shot flags returned to the device on its next upload.
+    ota_check_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    reboot_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+
+    fw_version: Mapped[str | None] = mapped_column(Text)
+    last_seen_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    last_ip: Mapped[str | None] = mapped_column(Text)
+    last_heartbeat_json: Mapped[str | None] = mapped_column(Text)
+    last_ota_result: Mapped[str | None] = mapped_column(Text)
+    last_reading_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True))
+
+
+class EdgeRawReading(Base):
+    """Every raw console response an edge device uploads, kept for
+    re-decoding after a parser fix and for debugging. (device_id, seq,
+    boot_id) is the idempotency key so a retried batch is a no-op."""
+    __tablename__ = "edge_raw_readings"
+    __table_args__ = (UniqueConstraint("device_pk", "boot_id", "seq", name="uq_edge_raw_dev_boot_seq"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    device_pk: Mapped[int] = mapped_column(Integer, ForeignKey("edge_devices.id"), nullable=False)
+    station_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("stations.id"))
+    boot_id: Mapped[str] = mapped_column(Text, nullable=False)
+    seq: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    captured_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
+    time_estimated: Mapped[bool] = mapped_column(Boolean, default=False)
+    command: Mapped[str] = mapped_column(Text, nullable=False)
+    serial_ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    serial_error: Mapped[str | None] = mapped_column(Text)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    raw_text: Mapped[str | None] = mapped_column(Text)
+    decode_ok: Mapped[bool | None] = mapped_column(Boolean)
+    decode_error: Mapped[str | None] = mapped_column(Text)
+    received_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
+
+
+class FirmwareRelease(Base):
+    """An uploaded ESP32 firmware image. Promotion through channels is just
+    changing `channel` (dev -> pilot -> stable). A device on channel X is
+    offered the newest active release in X or any more-stable channel:
+    dev devices see dev+pilot+stable, pilot sees pilot+stable, stable sees
+    stable only."""
+    __tablename__ = "firmware_releases"
+    __table_args__ = (UniqueConstraint("version", name="uq_firmware_version"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    version: Mapped[str] = mapped_column(Text, nullable=False)
+    channel: Mapped[str] = mapped_column(Text, nullable=False, default="dev")
+    filename: Mapped[str] = mapped_column(Text, nullable=False)
+    sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    size: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True))

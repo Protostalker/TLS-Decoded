@@ -6,6 +6,7 @@ Admins: create customers, provision stations (issuing the device credential
 shown exactly once), create/manage users, assign users to stations, rotate
 station credentials, and view/revoke any user's sessions.
 """
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -74,7 +75,17 @@ def _station_out(db: Session, s: Station) -> StationOut:
         brand_secondary_color=s.brand_secondary_color, brand_accent_color=s.brand_accent_color,
         brand_logo_data_url=s.brand_logo_data_url,
         update_check_requested_at=s.update_check_requested_at, update_check_acked_at=s.update_check_acked_at,
+        update_status=_load_json(s.update_status_json), update_status_at=s.update_status_at,
     )
+
+
+def _load_json(raw):
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
 
 
 @router.get("/admin/stations", response_model=list[StationOut])
@@ -171,12 +182,13 @@ def request_update_check(station_id: int, db: Session = Depends(get_db)):
     same pull-only pattern as PendingPriceUpdate — see routers/ingest.py's
     update_check_request endpoints) and turns into an immediate local
     update check, instead of waiting for that station's own
-    every-N-days timer. Entirely independent of license state — update
-    checking is opt-in per station and never gated by licensing, per the
-    dev handoff doc's "must be opt-in and separate from licensing"
-    constraint. If the station has update-checking disabled locally, this
-    request is picked up but the station will still no-op on it — this
-    endpoint can't force an opt-in it doesn't have.
+    every-N-days timer. Entirely independent of license state.
+
+    Cloud force: the station's update agent runs this request even when the
+    station's automatic schedule is turned off locally (the local toggle
+    only controls the schedule). It does need the host update agent to be
+    installed and running; Admin -> Stations shows that from the status the
+    station reports back (update_status).
     """
     s = db.query(Station).filter(Station.id == station_id).first()
     if not s:

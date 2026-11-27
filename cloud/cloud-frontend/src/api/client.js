@@ -176,6 +176,37 @@ export const api = {
     updateStation: (id, body) => request(`/admin/stations/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
     rotateCredential: (id) => request(`/admin/stations/${id}/rotate-credential`, { method: 'POST' }),
     requestUpdateCheck: (id) => request(`/admin/stations/${id}/request-update-check`, { method: 'POST' }),
+
+    // ESP32 edge devices + firmware (cloud-api routers/devices.py)
+    devices: () => request('/admin/devices'),
+    createDevice: (body) => request('/admin/devices', { method: 'POST', body: JSON.stringify(body) }),
+    updateDevice: (id, body) => request(`/admin/devices/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    rotateDeviceToken: (id) => request(`/admin/devices/${id}/rotate-token`, { method: 'POST' }),
+    requestDeviceOta: (id) => request(`/admin/devices/${id}/request-ota-check`, { method: 'POST' }),
+    rebootDevice: (id) => request(`/admin/devices/${id}/reboot`, { method: 'POST' }),
+    deviceRaw: (id, limit = 10) => request(`/admin/devices/${id}/raw?limit=${limit}`),
+    redecodeDevice: (id, hours = 24) => request(`/admin/devices/${id}/redecode?since_hours=${hours}`, { method: 'POST' }),
+    firmware: () => request('/admin/firmware'),
+    updateFirmware: (id, body) => request(`/admin/firmware/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    uploadFirmware: async ({ file, version, channel, notes }) => {
+      // multipart, so bypass request()'s JSON Content-Type
+      const fd = new FormData()
+      fd.append('file', file)
+      if (version) fd.append('version', version)
+      fd.append('channel', channel || 'dev')
+      if (notes) fd.append('notes', notes)
+      const token = getToken()
+      const res = await fetch(`${BASE}/admin/firmware`, {
+        method: 'POST', body: fd, credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
+      if (!res.ok) {
+        let detail = ''
+        try { detail = (await res.json()).detail } catch { /* ignore */ }
+        throw new Error(detail || `${res.status}`)
+      }
+      return res.json()
+    },
     geocode: (address) => request('/admin/geocode', { method: 'POST', body: JSON.stringify({ address }) }),
 
     users: () => request('/admin/users'),

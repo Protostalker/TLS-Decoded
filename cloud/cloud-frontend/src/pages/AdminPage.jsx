@@ -5,8 +5,9 @@ import { useAuth } from '../context/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
 import StalenessBadge from '../components/StalenessBadge.jsx'
 import Footer from '../components/Footer.jsx'
+import EdgeDevicesTab from '../components/EdgeDevicesTab.jsx'
 
-const TABS = ['Customers', 'Stations', 'Users', 'License']
+const TABS = ['Customers', 'Stations', 'Devices', 'Users', 'License']
 
 export default function AdminPage() {
   const [tab, setTab] = useState('Customers')
@@ -27,6 +28,7 @@ export default function AdminPage() {
 
         {tab === 'Customers' && <CustomersTab />}
         {tab === 'Stations' && <StationsTab />}
+        {tab === 'Devices' && <EdgeDevicesTab />}
         {tab === 'Users' && <UsersTab />}
         {tab === 'License' && <LicenseTab />}
       </main>
@@ -193,6 +195,11 @@ function StationsTab() {
       await api.admin.requestUpdateCheck(id)
       setCheckRequested(prev => ({ ...prev, [id]: true }))
       load()
+      // Station picks the request up within ~15s and its agent within ~30s
+      // more; refresh the Software column a couple of times so the result
+      // shows up without a manual reload, then re-enable the button.
+      setTimeout(load, 45_000)
+      setTimeout(() => { load(); setCheckRequested(prev => ({ ...prev, [id]: false })) }, 120_000)
     } catch (e) { setError(e.message) }
   }
 
@@ -260,7 +267,7 @@ function StationsTab() {
               <tr>
                 <th style={th}>Name</th><th style={th}>Customer</th><th style={th}>Sync interval</th>
                 <th style={th}>Zip</th><th style={th}>Timezone</th><th style={th}>Map pin</th>
-                <th style={th}>Last sync</th><th style={th}>Status</th><th style={th}></th>
+                <th style={th}>Last sync</th><th style={th}>Status</th><th style={th}>Software</th><th style={th}></th>
               </tr>
             </thead>
             <tbody>
@@ -274,13 +281,14 @@ function StationsTab() {
                   <td style={td}><PinEditor station={s} onSave={savePin} /></td>
                   <td style={td}><StalenessBadge lastSyncAt={s.last_sync_at} label="synced" /></td>
                   <td style={td}>{s.active ? <span style={{ color: '#86efac' }}>active</span> : <span style={{ color: 'var(--brand-danger-text, #fca5a5)' }}>inactive</span>}</td>
+                  <td style={td}><SoftwareCell station={s} requested={!!checkRequested[s.id]} /></td>
                   <td style={{ ...td, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <button onClick={() => rotate(s.id)} style={btnGhost}>Rotate credential</button>
                     <button onClick={() => toggleActive(s)} style={btnGhost}>{s.active ? 'Deactivate' : 'Activate'}</button>
                     <button
                       onClick={() => requestUpdateCheck(s.id)}
                       disabled={!!checkRequested[s.id]}
-                      title="Only takes effect if this station has 'Check for software updates' enabled locally — see its own Settings page."
+                      title="Runs an update check on this station within about a minute, even if its automatic schedule is off. Needs the station's update agent to be installed (see the Software column)."
                       style={btnGhost}
                     >
                       {checkRequested[s.id] ? 'Update check requested' : 'Check for updates'}
@@ -293,6 +301,50 @@ function StationsTab() {
         </div>
         {stations?.length === 0 && <div style={{ color: 'var(--brand-text-faint, #475569)', padding: 12, fontSize: 12 }}>No stations provisioned yet.</div>}
       </div>
+    </div>
+  )
+}
+
+// Update-agent status the station reports back through its sync container
+// (sync/main.py push_update_status -> /ingest/update-status).
+const UPDATE_STATE_COLOR = {
+  idle: '#86efac', checking: '#93c5fd', updating: '#93c5fd',
+  blocked: '#fde68a', rolled_back: '#fdba74', failed: '#fca5a5',
+}
+
+function _ago(iso) {
+  if (!iso) return 'never'
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000)
+  if (s < 90) return `${Math.round(s)}s ago`
+  if (s < 5400) return `${Math.round(s / 60)}m ago`
+  if (s < 129600) return `${Math.round(s / 3600)}h ago`
+  return `${Math.round(s / 86400)}d ago`
+}
+
+function SoftwareCell({ station, requested }) {
+  const u = station.update_status
+  if (!u) {
+    return <span style={{ fontSize: 11, color: 'var(--brand-text-faint, #475569)' }} title="This station hasn't reported update status yet (older sync image, or cloud sync not running).">no report</span>
+  }
+  const seen = u.update_agent_last_seen_at ? new Date(u.update_agent_last_seen_at).getTime() : 0
+  const limit = u.update_agent_mode === 'daemon' ? 15 * 60e3 : 3 * 3600e3  // relay lag + agent cadence
+  const agentUp = seen && (Date.now() - seen) < limit
+  const state = u.update_state || 'idle'
+  return (
+    <div style={{ fontSize: 11, lineHeight: 1.5, minWidth: 160 }} title={u.update_last_result || ''}>
+      <div><code style={{ fontFamily: 'monospace' }}>{u.update_current_version || u.update_current_ref || '?'}</code>
+        {u.update_available_ref && <span style={{ color: '#fde68a' }}> → {u.update_available_ref}</span>}
+      </div>
+      <div>
+        Agent: {agentUp
+          ? <span style={{ color: '#86efac' }}>online</span>
+          : <span style={{ color: '#fca5a5' }}>{seen ? `offline (${_ago(u.update_agent_last_seen_at)})` : 'not installed'}</span>}
+        {' · '}auto {u.update_check_enabled === 'true' ? 'on' : 'off'}
+      </div>
+      <div style={{ color: UPDATE_STATE_COLOR[state] || '#94a3b8' }}>
+        {state}{u.update_last_checked_at ? `, checked ${_ago(u.update_last_checked_at)}` : ''}
+      </div>
+      {requested && <div style={{ color: '#93c5fd' }}>request sent</div>}
     </div>
   )
 }

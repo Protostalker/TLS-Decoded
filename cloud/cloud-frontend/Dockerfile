@@ -15,6 +15,8 @@ FROM nginx:1.25-alpine AS production
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Inline nginx config — proxies /api/ and /ingest/ to the cloud-api service.
+# client_max_body_size on /api/: ESP32 firmware images (~1 MB) are uploaded
+# through Admin -> Devices; nginx's 1 MB default would reject them with 413.
 # React Router uses browser history (no #), so unknown paths fall back to
 # index.html and the router takes it from there.
 RUN printf 'server {\n\
@@ -26,6 +28,7 @@ RUN printf 'server {\n\
         try_files $uri $uri/ /index.html;\n\
     }\n\
     location /api/ {\n\
+        client_max_body_size 4m;\n\
         proxy_pass http://cloud-api:8000;\n\
         proxy_http_version 1.1;\n\
         proxy_set_header Host $host;\n\

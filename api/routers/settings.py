@@ -129,6 +129,26 @@ def _update_check_defaults() -> dict:
         "update_current_ref": "",
         "update_last_result": "",
         "update_check_requested_at": "",
+        # "local" (dashboard button) or "cloud" (admin clicked Check for
+        # updates in the Cloud Utility). Either one runs a check even when
+        # the automatic schedule above is off: the toggle only controls the
+        # schedule, an explicit request always goes through.
+        "update_check_request_source": "",
+        # idle | checking | updating | blocked | rolled_back | failed
+        "update_state": "",
+        "update_current_version": "",
+        "update_available_ref": "",
+        # Commit that failed its post-update health check and was rolled
+        # back. The scheduled check won't retry it; a manual or cloud request
+        # will. Cleared on the next successful update.
+        "update_bad_ref": "",
+        # Written by the updater agent's heartbeat (every ~30s in daemon
+        # mode, once per run in cron mode). This is what tells the operator
+        # whether anything is actually listening for update requests.
+        "update_agent_last_seen_at": "",
+        "update_agent_mode": "",
+        "update_agent_version": "",
+        "update_agent_host": "",
     }
 
 
@@ -154,6 +174,15 @@ def _set(db: Session, key: str, value: str) -> None:
     db.commit()
 
 
+def _parse_ts(raw: str):
+    if not raw:
+        return None
+    try:
+        return datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
 def _to_out(v: dict[str, str]) -> SettingsOut:
     last_synced_raw = v.get("cloud_sync_last_synced_at") or ""
     last_synced = None
@@ -173,18 +202,13 @@ def _to_out(v: dict[str, str]) -> SettingsOut:
     commander_connected_raw = v.get("commander_last_connected") or ""
     commander_connected = {"true": True, "false": False}.get(commander_connected_raw)
 
-    def _parse_ts(raw: str):
-        if not raw:
-            return None
-        try:
-            return datetime.fromisoformat(raw)
-        except ValueError:
-            return None
-
     update_checked_at = _parse_ts(v.get("update_last_checked_at") or "")
     update_applied_at = _parse_ts(v.get("update_last_applied_at") or "")
     update_requested_at = _parse_ts(v.get("update_check_requested_at") or "")
     update_pending = bool(update_requested_at and (not update_checked_at or update_requested_at > update_checked_at))
+    agent_seen_at = _parse_ts(v.get("update_agent_last_seen_at") or "")
+    agent_mode = v.get("update_agent_mode") or ""
+    agent_online = _agent_online(agent_seen_at, agent_mode)
 
     return SettingsOut(
         poll_interval_minutes=int(v.get("poll_interval_minutes") or 60),
@@ -233,7 +257,28 @@ def _to_out(v: dict[str, str]) -> SettingsOut:
         update_current_ref=v.get("update_current_ref") or "",
         update_last_result=v.get("update_last_result") or "",
         update_check_pending=update_pending,
+        update_check_request_source=v.get("update_check_request_source") or "",
+        update_state=v.get("update_state") or "",
+        update_current_version=v.get("update_current_version") or "",
+        update_available_ref=v.get("update_available_ref") or "",
+        update_bad_ref=v.get("update_bad_ref") or "",
+        update_agent_last_seen_at=agent_seen_at,
+        update_agent_mode=agent_mode,
+        update_agent_version=v.get("update_agent_version") or "",
+        update_agent_host=v.get("update_agent_host") or "",
+        update_agent_online=agent_online,
     )
+
+
+def _agent_online(seen_at, mode: str) -> bool:
+    """Daemon heartbeats every ~30s; a cron one-shot only once per run
+    (typically hourly). Allow a little slack on each."""
+    if not seen_at:
+        return False
+    if seen_at.tzinfo is None:
+        seen_at = seen_at.replace(tzinfo=timezone.utc)
+    age = (datetime.now(tz=timezone.utc) - seen_at).total_seconds()
+    return age <= (180 if mode == "daemon" else 2 * 3600 + 300)
 
 
 @router.get("/settings", response_model=SettingsOut)
@@ -389,22 +434,50 @@ def trigger_poll_now(db: Session = Depends(get_db)):
 @router.post("/settings/update/check-now")
 def trigger_update_check_now(db: Session = Depends(get_db)):
     """
-    Ask the host-level updater (updater/check_for_updates.py) to run an
-    out-of-cycle check on its next tick — same pattern as poll-now above.
-    This is also what a cloud-triggered "check for updates" ultimately sets:
-    the station's own sync container writes this same flag locally after
-    picking up the cloud's request (see sync/main.py's
-    apply_pending_update_check_request) — the Local Instance still never
-    accepts an inbound connection to make that happen.
+    Ask the host-level update agent (updater/check_for_updates.py) to run a
+    check right away. Same flag a cloud-triggered request ends up setting
+    (sync/main.py's apply_pending_update_check_request writes it with
+    source=cloud), so there's one code path for both.
 
-    No-ops silently if update checking is disabled — this button only
-    schedules a check, it can't turn the feature on for someone.
+    Works whether or not automatic checking is enabled: the toggle controls
+    the schedule, this is an explicit one-off request. It never turns the
+    schedule on.
     """
     values = _get_all(db)
-    if (values.get("update_check_enabled") or "false").lower() != "true":
-        return {"status": "not_enabled", "detail": "Enable 'Check for software updates' above first."}
     _set(db, "update_check_requested_at", datetime.now(tz=timezone.utc).isoformat())
+    _set(db, "update_check_request_source", "local")
+    seen = None
+    raw = values.get("update_agent_last_seen_at") or ""
+    if raw:
+        try:
+            seen = datetime.fromisoformat(raw)
+        except ValueError:
+            seen = None
+    if not _agent_online(seen, values.get("update_agent_mode") or ""):
+        return {
+            "status": "requested_no_agent",
+            "detail": "Queued, but the update agent hasn't checked in recently, so nothing may pick this up. "
+                      "Install it on this PC with updater/install-agent.sh (Linux) or "
+                      "updater/install-agent.ps1 (Windows).",
+        }
     return {"status": "requested"}
+
+
+@router.post("/settings/update/agent-heartbeat")
+def update_agent_heartbeat(body: dict, db: Session = Depends(get_db)):
+    """Called by the update agent every ~30s (daemon) or once per run (cron).
+    Lets the dashboard and the cloud see whether an agent is installed and
+    alive, which was the silent failure mode of the first version."""
+    _get_all(db)
+    _set(db, "update_agent_last_seen_at", datetime.now(tz=timezone.utc).isoformat())
+    _set(db, "update_agent_mode", str(body.get("mode") or "")[:32])
+    _set(db, "update_agent_version", str(body.get("agent_version") or "")[:32])
+    _set(db, "update_agent_host", str(body.get("host") or "")[:128])
+    if body.get("current_ref"):
+        _set(db, "update_current_ref", str(body["current_ref"])[:64])
+    if body.get("current_version"):
+        _set(db, "update_current_version", str(body["current_version"])[:64])
+    return {"ok": True}
 
 
 @router.post("/settings/update/report")
@@ -422,12 +495,26 @@ def report_update_check_result(body: dict, db: Session = Depends(get_db)):
     """
     _get_all(db)
     now = datetime.now(tz=timezone.utc).isoformat()
-    _set(db, "update_last_checked_at", now)
+    state = str(body.get("state") or "")
+    # "checking"/"updating" are progress pings, not a finished check, so
+    # they don't advance last_checked_at (which would clear a pending
+    # request before the check actually completes... harmless, but it
+    # also makes the UI say "checked just now" while it's still running).
+    # A finished check (or a legacy v1 agent, which sends no state) does.
+    if state not in ("checking", "updating") and not body.get("replay"):
+        _set(db, "update_last_checked_at", now)
+    if state:
+        _set(db, "update_state", state[:32])
+    for key, field in (("current_version", "update_current_version"),
+                       ("available_ref", "update_available_ref"),
+                       ("bad_ref", "update_bad_ref")):
+        if body.get(key) is not None:
+            _set(db, field, str(body.get(key) or "")[:64])
     if body.get("current_ref") is not None:
         _set(db, "update_current_ref", str(body.get("current_ref") or ""))
     if body.get("result") is not None:
         _set(db, "update_last_result", str(body.get("result") or ""))
-    if body.get("applied"):
+    if body.get("applied") and not body.get("replay"):
         _set(db, "update_last_applied_at", now)
     return {"ok": True}
 
