@@ -705,7 +705,12 @@ def main() -> None:
     client = httpx.Client(timeout=30.0)  # base_url/headers are per-cycle now — creds can change live
 
     last_sync_at: Optional[datetime] = None
+    last_queue_check: Optional[datetime] = None
     was_idle = True
+    # How often to ask the cloud for queued price/tank/update-check items.
+    # Was every 15s tick (4 requests/station/15s, each a bcrypt check on the
+    # cloud); 60s keeps price changes feeling instant at 1/4 the load.
+    queue_poll_seconds = max(15, int(os.environ.get("CLOUD_QUEUE_POLL_SECONDS", "60")))
 
     logger.info(
         "Entering sync loop — enabled/url/credentials/interval are all live-editable from the "
@@ -741,14 +746,21 @@ def main() -> None:
             "Content-Type": "application/json",
         }
 
-        # Checked every tick, independent of the push interval below — a
-        # price update shouldn't have to wait up to 30 minutes.
-        apply_pending_price_updates(engine, client, cs["url"], headers)
-        apply_pending_tank_updates(engine, client, cs["url"], headers)
-        apply_pending_update_check_request(engine, client, cs["url"], headers)
-        push_update_status(engine, client, cs["url"], headers)
-
+        # Checked every queue_poll_seconds, independent of the push interval
+        # below — a price update shouldn't have to wait up to 30 minutes.
         now = datetime.now(tz=timezone.utc)
+        if last_queue_check is None or (now - last_queue_check).total_seconds() >= queue_poll_seconds:
+            last_queue_check = now
+            try:
+                apply_pending_price_updates(engine, client, cs["url"], headers)
+                apply_pending_tank_updates(engine, client, cs["url"], headers)
+                apply_pending_update_check_request(engine, client, cs["url"], headers)
+                push_update_status(engine, client, cs["url"], headers)
+            except Exception:
+                # A local DB blip here used to escape the loop and crash the
+                # container. Log and carry on; the queue is retried next time.
+                logger.exception("Applying cloud-queued updates failed — will retry")
+
         due = last_sync_at is None or (now - last_sync_at) >= timedelta(minutes=cs["interval_minutes"])
 
         if due:

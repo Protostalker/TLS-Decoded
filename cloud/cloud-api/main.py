@@ -26,9 +26,18 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# In production the frontend is served same-origin by nginx, so CORS never
+# comes into play. Cross-origin access is only needed for `npm run dev`
+# (Vite on :5173/:3000 talking to the API on :8100). Previously this was
+# allow_origins=["*"] + allow_credentials=True, which Starlette answers by
+# echoing back ANY origin with credentials allowed. Now it's an explicit
+# list: CORS_ORIGINS="https://a.example,https://b.example" to override.
+_cors_origins = [o.strip() for o in os.environ.get(
+    "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
+).split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,7 +66,9 @@ async def _license_check_loop():
     while True:
         await asyncio.sleep(max(interval_hours, 0.1) * 3600)
         try:
-            licensing.run_license_check()
+            # Blocking HTTP + DB work: run it in a worker thread so a slow or
+            # unreachable license server can't stall every request for 15s.
+            await asyncio.to_thread(licensing.run_license_check)
         except Exception:
             logger.exception("License check loop iteration failed — will retry next interval")
 
@@ -268,6 +279,19 @@ def _migrate_schema() -> None:
         """))
         conn.execute(text("ALTER TABLE cloud_license_state ADD COLUMN IF NOT EXISTS configured_passphrase TEXT"))
         conn.execute(text("ALTER TABLE cloud_license_state ADD COLUMN IF NOT EXISTS instance_id TEXT"))
+
+        # Time-series indexes. The unique (station_id, local_id) constraints
+        # only help upserts; every dashboard/forecast/stats query filters by
+        # station + tank and orders by time, which without these is a sort
+        # over the station's whole history (grows by ~288 rows/tank/day).
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_cloud_readings_station_tank_time ON cloud_readings (station_id, tank_local_id, polled_at)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_cloud_poll_log_station_time ON cloud_poll_log (station_id, polled_at)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_cloud_deliveries_station_tank_time ON cloud_delivery_events (station_id, tank_local_id, detected_at)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_cloud_prices_station_tank_time ON cloud_fuel_prices (station_id, tank_local_id, effective_at)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_edge_raw_received ON edge_raw_readings (received_at)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_edge_raw_device ON edge_raw_readings (device_pk, id)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sessions_user ON sessions (user_id)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_notifications_user ON notifications (user_id, created_at)"))
         # Columns from an earlier (JWT/signing-key based) design, now unused
         # — left in place rather than dropped (harmless orphan columns,
         # avoids a DROP COLUMN migration for something with no ORM mapping
@@ -325,13 +349,14 @@ app.include_router(license_router.router, prefix="/api")  # /api/license/* — b
 
 
 @app.get("/api/health")
-def health(db=None):
+def health():
     from database import SessionLocal
     ok = True
+    s = SessionLocal()
     try:
-        s = SessionLocal()
         s.execute(text("SELECT 1"))
-        s.close()
     except Exception:
         ok = False
+    finally:
+        s.close()
     return {"status": "ok" if ok else "degraded", "db_ok": ok}

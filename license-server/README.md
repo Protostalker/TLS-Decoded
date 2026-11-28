@@ -19,9 +19,10 @@ which is what actually matters for the eventual split.
   different Cloud Utility instances may activate with it) and a **fixed
   expiry date set at creation** (`valid_days`, default 365; omit for
   never-expires).
-- The **master passphrase** (`PermissionGranted200` by default, override
-  via `MASTER_PASSPHRASE`) is auto-seeded on first boot with unlimited
-  uses and no expiry — works out of the box, no admin call needed.
+- The **master passphrase** is auto-seeded on first boot with unlimited
+  uses and no expiry, only if `MASTER_PASSPHRASE` is set (no default). A
+  license DB seeded by an older build still has the old public default as an
+  active master row: suspend it with the admin API.
 - "1-time use" and "phones home every day" coexist via a small
   redemption record: activating (a new Cloud Utility instance's first
   successful check) consumes one use; every check after that from the

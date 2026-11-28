@@ -131,7 +131,6 @@ ok "Mode: COMPOSE_PROFILES=${COMPOSE_PROFILES}"
 if [ "$WANT_STATION" = y ]; then
   head1 "Station database & API"
   ask_secret DB_PASSWORD "Station DB password"
-  ask_secret SECRET_KEY "API session secret key" 32
 
   head1 "Station ports"
   ask_yn OVERRIDE_STATION_PORTS "Override any default station ports? (only needed if they collide with something already running on this box)" n
@@ -220,7 +219,6 @@ head1 "Writing configuration"
   if [ "$WANT_STATION" = y ]; then
     echo "# ── Station ──────────────────────────────────────────────────────────────"
     echo "DB_PASSWORD=${DB_PASSWORD}"
-    echo "SECRET_KEY=${SECRET_KEY}"
     [ -n "${DB_PORT:-}" ] && echo "DB_PORT=${DB_PORT}"
     [ -n "${API_PORT:-}" ] && echo "API_PORT=${API_PORT}"
     [ -n "${FRONTEND_PORT:-}" ] && echo "FRONTEND_PORT=${FRONTEND_PORT}"

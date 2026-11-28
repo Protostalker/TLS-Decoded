@@ -59,7 +59,7 @@ def test_unsupported_and_garbage():
     assert not r.ok and "header" in r.error
 
 def test_sweep_file_if_present():
-    path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "sweep_output.txt")
+    path = os.path.join(os.path.dirname(__file__), "fixtures", "sweep_output.txt")
     if not os.path.exists(path):
         return
     txt = open(path, encoding="utf-8").read()

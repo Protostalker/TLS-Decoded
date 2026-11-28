@@ -36,7 +36,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from auth import hash_token, require_admin
+from auth import client_ip, hash_token, require_admin
 from database import get_db
 from geocoding import geocode_address
 from models import EdgeDevice, EdgeRawReading, FirmwareRelease, Station
@@ -188,7 +188,7 @@ def device_upload(
     # Heartbeat / registry
     dev.fw_version = body.fw_version[:32]
     dev.last_seen_at = now
-    dev.last_ip = (request.client.host if request.client else None)
+    dev.last_ip = client_ip(request)
     dev.last_heartbeat_json = json.dumps({**body.heartbeat, "boot": body.boot, "uptime_ms": body.uptime_ms})[:8000]
     if body.config_version is not None:
         dev.device_config_version = body.config_version
@@ -603,9 +603,14 @@ def redecode(pk: int, since_hours: int = 24, db: Session = Depends(get_db)):
     if not d or not d.station_id:
         raise HTTPException(status_code=400, detail="Device not found or not assigned to a station")
     station = db.query(Station).filter(Station.id == d.station_id).first()
+    # Only rows that never decoded (decoder failed, or the device wasn't
+    # assigned to a station yet). Re-applying already-decoded rows re-ran
+    # delivery detection and inflated merged_poll_count on every click.
     rows = db.query(EdgeRawReading).filter(
         EdgeRawReading.device_pk == pk,
         EdgeRawReading.received_at >= _now() - timedelta(hours=since_hours),
+        EdgeRawReading.serial_ok.is_(True),
+        EdgeRawReading.decode_ok.isnot(True),
     ).order_by(EdgeRawReading.captured_at).all()
     for r in rows:
         r.station_id = d.station_id

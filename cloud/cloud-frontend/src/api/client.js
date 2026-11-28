@@ -1,5 +1,6 @@
 const BASE = '/api'
 const TOKEN_KEY = 'tls_cloud_session_token'
+export const SESSION_EXPIRED_EVENT = 'tls:session-expired'
 
 // The primary auth path is the httpOnly cookie the login endpoint sets
 // (works automatically for same-origin requests, which is how nginx serves
@@ -63,7 +64,17 @@ async function request(path, opts = {}) {
   } catch {
     throw new Error("Can't reach the server. Check your connection and try again.")
   }
-  if (!res.ok) throw await errorFromResponse(res)
+  if (!res.ok) {
+    const err = await errorFromResponse(res)
+    // A session that expired or was revoked mid-use: tell AuthContext so the
+    // app returns to the login screen instead of every panel showing an
+    // error. Not for the auth endpoints themselves (a wrong password is a
+    // 401 too, and /auth/me failing is how the app learns it's logged out).
+    if (res.status === 401 && !path.startsWith('/auth/')) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    }
+    throw err
+  }
   if (res.status === 204) return null
   return res.json()
 }

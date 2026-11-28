@@ -33,7 +33,7 @@ def ingest_batch(
 ):
     counts = {"tanks": 0, "readings": 0, "delivery_events": 0, "fuel_prices": 0, "poll_log": 0}
 
-    for t in batch.tanks:
+    if batch.tanks:
         db.execute(
             text(
                 """
@@ -52,15 +52,18 @@ def ingest_batch(
                     updated_at = EXCLUDED.updated_at
                 """
             ),
-            {
-                "sid": station.id, "lid": t.local_id, "name": t.name, "product": t.product,
-                "cap": t.capacity_gallons, "reo": t.reorder_threshold_gallons,
-                "active": t.active, "dord": t.display_order, "upd": t.updated_at,
-            },
+            [
+                {
+                    "sid": station.id, "lid": t.local_id, "name": t.name, "product": t.product,
+                    "cap": t.capacity_gallons, "reo": t.reorder_threshold_gallons,
+                    "active": t.active, "dord": t.display_order, "upd": t.updated_at,
+                }
+                for t in batch.tanks
+            ],
         )
-        counts["tanks"] += 1
+    counts["tanks"] = len(batch.tanks)
 
-    for r in batch.readings:
+    if batch.readings:
         db.execute(
             text(
                 """
@@ -72,15 +75,18 @@ def ingest_batch(
                 ON CONFLICT (station_id, local_id) DO NOTHING
                 """
             ),
-            {
-                "sid": station.id, "lid": r.local_id, "tlid": r.tank_local_id,
-                "polled_at": r.polled_at, "vol": r.volume_gallons, "ullage": r.ullage_gallons,
-                "height": r.height_inches, "water": r.water_inches, "temp": r.temperature_f,
-            },
+            [
+                {
+                    "sid": station.id, "lid": r.local_id, "tlid": r.tank_local_id,
+                    "polled_at": r.polled_at, "vol": r.volume_gallons, "ullage": r.ullage_gallons,
+                    "height": r.height_inches, "water": r.water_inches, "temp": r.temperature_f,
+                }
+                for r in batch.readings
+            ],
         )
-        counts["readings"] += 1
+    counts["readings"] = len(batch.readings)
 
-    for d in batch.delivery_events:
+    if batch.delivery_events:
         db.execute(
             text(
                 """
@@ -107,17 +113,20 @@ def ingest_batch(
                     updated_at = EXCLUDED.updated_at
                 """
             ),
-            {
-                "sid": station.id, "lid": d.local_id, "tlid": d.tank_local_id, "det": d.detected_at,
-                "start": d.start_volume_gallons, "end": d.end_volume_gallons, "gal": d.gallons_received,
-                "adj": d.adjusted_gallons_received, "conf": d.confirmed, "manual": d.manual_gallons_received,
-                "manconf": d.manually_confirmed_at, "cnt": d.merged_poll_count, "sess": d.session_started_at,
-                "note": d.note, "upd": d.updated_at,
-            },
+            [
+                {
+                    "sid": station.id, "lid": d.local_id, "tlid": d.tank_local_id, "det": d.detected_at,
+                    "start": d.start_volume_gallons, "end": d.end_volume_gallons, "gal": d.gallons_received,
+                    "adj": d.adjusted_gallons_received, "conf": d.confirmed, "manual": d.manual_gallons_received,
+                    "manconf": d.manually_confirmed_at, "cnt": d.merged_poll_count, "sess": d.session_started_at,
+                    "note": d.note, "upd": d.updated_at,
+                }
+                for d in batch.delivery_events
+            ],
         )
-        counts["delivery_events"] += 1
+    counts["delivery_events"] = len(batch.delivery_events)
 
-    for p in batch.fuel_prices:
+    if batch.fuel_prices:
         db.execute(
             text(
                 """
@@ -139,16 +148,19 @@ def ingest_batch(
                     updated_at = EXCLUDED.updated_at
                 """
             ),
-            {
-                "sid": station.id, "lid": p.local_id, "tlid": p.tank_local_id, "eff": p.effective_at,
-                "cost": p.cost_per_gallon, "taxfee": p.tax_fees_per_gallon, "taxrate": p.tax_rate_percent,
-                "sale": p.sale_price_per_gallon, "source": p.source, "note": p.note,
-                "created": p.created_at, "upd": p.updated_at,
-            },
+            [
+                {
+                    "sid": station.id, "lid": p.local_id, "tlid": p.tank_local_id, "eff": p.effective_at,
+                    "cost": p.cost_per_gallon, "taxfee": p.tax_fees_per_gallon, "taxrate": p.tax_rate_percent,
+                    "sale": p.sale_price_per_gallon, "source": p.source, "note": p.note,
+                    "created": p.created_at, "upd": p.updated_at,
+                }
+                for p in batch.fuel_prices
+            ],
         )
-        counts["fuel_prices"] += 1
+    counts["fuel_prices"] = len(batch.fuel_prices)
 
-    for pl in batch.poll_log:
+    if batch.poll_log:
         db.execute(
             text(
                 """
@@ -159,12 +171,15 @@ def ingest_batch(
                 ON CONFLICT (station_id, local_id) DO NOTHING
                 """
             ),
-            {
-                "sid": station.id, "lid": pl.local_id, "polled_at": pl.polled_at,
-                "success": pl.success, "err": pl.error_message, "dur": pl.duration_ms,
-            },
+            [
+                {
+                    "sid": station.id, "lid": pl.local_id, "polled_at": pl.polled_at,
+                    "success": pl.success, "err": pl.error_message, "dur": pl.duration_ms,
+                }
+                for pl in batch.poll_log
+            ],
         )
-        counts["poll_log"] += 1
+    counts["poll_log"] = len(batch.poll_log)
 
     # Branding is mirrored FROM the station's own local settings — the cloud
     # never sets it independently. Only touch columns the station actually

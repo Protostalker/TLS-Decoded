@@ -72,7 +72,7 @@ together, e.g. a prototype or demo):
 ```bash
 cp .env.example .env
 # COMPOSE_PROFILES=station-core,station-ui,cloud
-# fill in .env — station vars (DB_PASSWORD, SECRET_KEY, ...) and the
+# fill in .env — station vars (DB_PASSWORD, ...) and the
 # "Cloud hub" section (CLOUD_DB_PASSWORD, CLOUD_ADMIN_EMAIL/PASSWORD, ...)
 
 docker compose up -d --build

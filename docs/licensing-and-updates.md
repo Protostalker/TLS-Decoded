@@ -46,9 +46,10 @@ reference.
   different Cloud Utility instances may activate with it) and a **fixed
   expiry set at creation** (`valid_days`, default 365; omit for
   never-expires).
-- A **master passphrase** (`PermissionGranted200` by default, override via
-  `MASTER_PASSPHRASE`) is auto-seeded on first boot with unlimited uses and
-  no expiry.
+- A **master passphrase** is auto-seeded on first boot with unlimited uses
+  and no expiry, but only if `MASTER_PASSPHRASE` is set. There is no default
+  (the old built-in default was public in this repo; suspend it on any license
+  server seeded before Nov 2026).
 - "1-time use" and "phones home every day" coexist via a redemption
   record: a Cloud Utility generates a random `instance_id` for itself once
   and persists it forever; its first successful check against a passphrase
@@ -143,9 +144,8 @@ the v1 -> v2 fix list are in `updater/README.md`. Summary:
 ## What to configure before using any of this
 
 - **Nothing is required for local dev.** `CLOUD_LICENSE_KEY` unset means
-  the Cloud Utility runs "unconfigured" — no gating triggers. (The license
-  server's own auto-seeded master passphrase, `PermissionGranted200`, works
-  out of the box if you do want to test the gated path.)
+  the Cloud Utility runs "unconfigured" — no gating triggers. (To test the
+  gated path, set `MASTER_PASSPHRASE` on the license server to any phrase.)
 - To license a real Cloud Utility deployment: stand up `license-server`
   (profile `license`), generate + set `LICENSE_SERVER_ADMIN_TOKEN_HASH` via
   `hash_secret.py`, issue a passphrase via the license server's admin API
