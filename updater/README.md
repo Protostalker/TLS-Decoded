@@ -28,6 +28,19 @@ both just set a flag that nobody read. v2 fixes that and a few smaller bugs:
 
 ## Install the agent
 
+**Easiest, any OS:** `./install.sh` offers it at the end of setup. On a station
+that's already configured, run just that step (git-bash on Windows, a normal
+shell on Linux/WSL):
+
+```bash
+./install.sh --agent-only
+```
+
+On Windows it opens an admin (UAC) prompt and registers the Scheduled Task; on
+Linux it installs the systemd service with sudo. On WSL without systemd it
+tells you how to turn systemd on first. The manual commands below do the same.
+
+
 **Linux station (systemd, e.g. the gasdash-local VM):**
 
 ```bash

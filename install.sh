@@ -10,7 +10,9 @@
 # value, so hitting Enter through the whole thing just reconfirms what's
 # already there. Nothing here touches your database or historical readings.
 #
-# Usage:  ./install.sh
+# Usage:  ./install.sh               full interactive setup
+#         ./install.sh --agent-only  just install/repair the update agent on an
+#                                    already-configured station (Linux or Windows)
 #
 # Built by Healthcare Tech Solutions — healthcaretechsolutions.org
 set -euo pipefail
@@ -90,6 +92,64 @@ ask_yn() {
     *)           printf -v "$__var" 'n' ;;
   esac
 }
+
+# ── Update agent installer (Linux systemd, Windows Scheduled Task) ──────────
+# The agent is a host process (it runs git + docker compose), not a container,
+# so how it's installed depends on the OS this script is running on:
+#   Linux / WSL  -> updater/install-agent.sh  (systemd service, needs sudo)
+#   Windows      -> updater/install-agent.ps1 (Scheduled Task, needs admin;
+#                   this script runs from git-bash, so it opens a UAC prompt)
+install_update_agent() {
+  head1 "Software update agent"
+  say "  Lets this station update itself (schedule, dashboard button, or cloud admin request),"
+  say "  with automatic rollback if a new release doesn't come up healthy."
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      ask_yn INSTALL_AGENT "Install the update agent as a Windows scheduled task now? (opens an admin prompt)" y
+      [ "$INSTALL_AGENT" = y ] || { say "  Skipped. Run ${BOLD}./install.sh --agent-only${RESET} later to enable updates."; return 0; }
+      local ps1
+      ps1="$(cygpath -w "$SCRIPT_DIR/updater/install-agent.ps1")"
+      say "  Approve the Windows admin prompt that pops up..."
+      # MSYS2_ARG_CONV_EXCL stops git-bash from rewriting the arguments as paths.
+      if MSYS2_ARG_CONV_EXCL='*' powershell.exe -NoProfile -Command \
+        "\$p = Start-Process powershell.exe -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','\"$ps1\"'; exit \$p.ExitCode"; then
+        ok "Update agent installed."
+        MSYS2_ARG_CONV_EXCL='*' powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$ps1" -Status || true
+        warn "The agent starts at Windows logon (Docker Desktop needs a logged-in session)."
+        say "  Turn on auto-login (run ${BOLD}netplwiz${RESET}) so it comes back by itself after a power cut."
+      else
+        warn "Agent install failed or the admin prompt was declined."
+        say "  Run it by hand from an admin PowerShell: ${BOLD}.\\updater\\install-agent.ps1${RESET}"
+      fi
+      ;;
+    *)
+      ask_yn INSTALL_AGENT "Install the update agent as a systemd service now? (needs sudo)" y
+      [ "$INSTALL_AGENT" = y ] || { say "  Skipped. Run ${BOLD}./install.sh --agent-only${RESET} later to enable updates."; return 0; }
+      if ! command -v systemctl >/dev/null 2>&1 || [ "$(ps -p 1 -o comm= 2>/dev/null)" != "systemd" ]; then
+        warn "systemd isn't running on this box, so the agent can't be installed as a service."
+        if grep -qi microsoft /proc/version 2>/dev/null; then
+          say "  This is WSL. Enable systemd: add these two lines to ${BOLD}/etc/wsl.conf${RESET}"
+          say "      [boot]"
+          say "      systemd=true"
+          say "  then run ${BOLD}wsl --shutdown${RESET} from Windows, reopen WSL, and run ${BOLD}./install.sh --agent-only${RESET}."
+        else
+          say "  See updater/README.md for running it from cron instead."
+        fi
+        return 0
+      fi
+      if sudo bash "$SCRIPT_DIR/updater/install-agent.sh"; then
+        ok "Update agent installed."
+      else
+        warn "Agent install failed; run: sudo bash updater/install-agent.sh"
+      fi
+      ;;
+  esac
+}
+
+if [ "${1:-}" = "--agent-only" ]; then
+  install_update_agent
+  exit 0
+fi
 
 say ""
 say "${BOLD}${BLUE}TLS-Decoded installer${RESET}"
@@ -324,19 +384,7 @@ fi
 # schedule: the agent is a host process (it runs git + docker compose), not
 # a container. See updater/README.md.
 if [ "$WANT_STATION" = y ]; then
-  head1 "Software update agent"
-  say "  Lets this station update itself (schedule, dashboard button, or cloud admin request),"
-  say "  with automatic rollback if a new release doesn't come up healthy."
-  ask_yn INSTALL_AGENT "Install the update agent as a systemd service now? (needs sudo)" y
-  if [ "$INSTALL_AGENT" = y ]; then
-    if sudo bash "$(pwd)/updater/install-agent.sh"; then
-      ok "Update agent installed."
-    else
-      warn "Agent install failed; run: sudo bash updater/install-agent.sh."
-    fi
-  else
-    say "  Skipped. Run ${BOLD}sudo bash updater/install-agent.sh${RESET} later to enable updates."
-  fi
+  install_update_agent
 fi
 
 say ""
