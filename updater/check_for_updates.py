@@ -68,7 +68,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Optional
 
-AGENT_VERSION = "2.0.0"
+AGENT_VERSION = "2.0.1"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] updater: %(message)s")
 logger = logging.getLogger("updater")
@@ -164,10 +164,14 @@ def _run(cmd: list[str], timeout: int = 1800) -> tuple[int, str]:
     logger.info("$ %s", " ".join(cmd))
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"  # never hang waiting for a password
+    # On Windows the agent runs under pythonw.exe (no console), so every
+    # console program it starts (git, docker) would pop up its own black
+    # window for a moment. CREATE_NO_WINDOW keeps them hidden.
+    extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
     try:
         result = subprocess.run(
             cmd, cwd=REPO_PATH, capture_output=True, text=True,
-            timeout=timeout, env=env, encoding="utf-8", errors="replace",
+            timeout=timeout, env=env, encoding="utf-8", errors="replace", **extra,
         )
     except FileNotFoundError as exc:
         return 127, f"{cmd[0]}: command not found ({exc})"
@@ -254,7 +258,23 @@ def _resend_unsent_report() -> None:
             pass
 
 
+# The heartbeat goes out every POLL_SECONDS (30s). Asking git for the
+# version each time meant 2-3 git processes every 30 seconds for a value that
+# only changes when this agent itself updates the checkout. Cache it, and
+# refresh every 10 minutes (or right after an update, see run_check).
+_version_cache: dict = {"at": 0.0, "ref": None, "version": None}
+VERSION_CACHE_SECONDS = 600
+
+
+def _cached_version(refresh: bool = False) -> tuple[str, str]:
+    now = time.monotonic()
+    if refresh or _version_cache["ref"] is None or now - _version_cache["at"] > VERSION_CACHE_SECONDS:
+        _version_cache.update(at=now, ref=_head(), version=_describe())
+    return _version_cache["ref"], _version_cache["version"]
+
+
 def _heartbeat(mode: str) -> None:
+    ref, version = _cached_version()
     try:
         _api("POST", "/api/settings/update/agent-heartbeat", {
             "agent_version": AGENT_VERSION,
@@ -262,8 +282,8 @@ def _heartbeat(mode: str) -> None:
             "host": socket.gethostname(),
             "platform": f"{platform.system()} {platform.release()}",
             "repo_path": REPO_PATH,
-            "current_ref": _head(),
-            "current_version": _describe(),
+            "current_ref": ref,
+            "current_version": version,
         })
     except Exception as exc:
         logger.debug("Heartbeat failed: %s", exc)
@@ -508,6 +528,7 @@ def daemon() -> int:
                         run_check(manual, reason, settings)
                     finally:
                         lock.release()
+                        _cached_version(refresh=True)  # the checkout may have moved
         except (urllib.error.URLError, OSError, ValueError) as exc:
             if not api_down_logged:
                 logger.warning("Local API unreachable (%s); will keep trying.", exc)
