@@ -221,7 +221,11 @@ def _to_out(v: dict[str, str]) -> SettingsOut:
         cloud_sync_enabled=(v.get("cloud_sync_enabled") or "false").lower() == "true",
         cloud_sync_url=v.get("cloud_sync_url") or "",
         cloud_sync_device_id=v.get("cloud_sync_device_id") or "",
-        cloud_sync_device_secret=v.get("cloud_sync_device_secret") or "",
+        # Never send the device secret back to the browser: anyone who can
+        # open this dashboard (e.g. if an operator port-forwards it) could
+        # otherwise read it and push fake data to the cloud as this station.
+        # The UI gets a placeholder, and PUT ignores the placeholder.
+        cloud_sync_device_secret=SECRET_PLACEHOLDER if v.get("cloud_sync_device_secret") else "",
         cloud_sync_interval_minutes=int(v.get("cloud_sync_interval_minutes") or 30),
         cloud_sync_last_synced_at=last_synced,
         commander_sync_enabled=(v.get("commander_sync_enabled") or "false").lower() == "true",
@@ -281,6 +285,9 @@ def _agent_online(seen_at, mode: str) -> bool:
     return age <= (180 if mode == "daemon" else 2 * 3600 + 300)
 
 
+SECRET_PLACEHOLDER = "********"
+
+
 @router.get("/settings", response_model=SettingsOut)
 def get_settings(db: Session = Depends(get_db)):
     return _to_out(_get_all(db))
@@ -330,7 +337,7 @@ def update_settings(update: SettingsUpdate, db: Session = Depends(get_db)):
     if update.cloud_sync_device_id is not None:
         _set(db, "cloud_sync_device_id", update.cloud_sync_device_id.strip())
 
-    if update.cloud_sync_device_secret is not None:
+    if update.cloud_sync_device_secret is not None and update.cloud_sync_device_secret != SECRET_PLACEHOLDER:
         _set(db, "cloud_sync_device_secret", update.cloud_sync_device_secret.strip())
 
     if update.cloud_sync_interval_minutes is not None:

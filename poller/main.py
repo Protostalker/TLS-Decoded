@@ -130,6 +130,9 @@ def ensure_schema(engine: sqlalchemy.Engine) -> None:
         "ALTER TABLE fuel_prices ADD COLUMN IF NOT EXISTS tax_rate_percent NUMERIC(9,4)",
         "ALTER TABLE tanks ADD COLUMN IF NOT EXISTS commander_grade_id INTEGER",
         "ALTER TABLE fuel_prices ADD COLUMN IF NOT EXISTS additional_fee_per_gallon NUMERIC(12,6)",
+        # Indexes for the time-ordered lookups the api/sync containers do.
+        "CREATE INDEX IF NOT EXISTS idx_poll_log_time ON poll_log(polled_at DESC)",
+        "CREATE INDEX IF NOT EXISTS idx_delivery_events_tank_time ON delivery_events(tank_id, detected_at DESC)",
     ]
     with engine.begin() as conn:
         for m in migrations:
@@ -275,14 +278,23 @@ def sync_tanks(engine: sqlalchemy.Engine, tanks: list[TankConfig]) -> None:
 
 
 def get_last_readings(engine: sqlalchemy.Engine) -> dict[int, TankReading]:
-    """Fetch the most recent reading per tank (for delivery detection)."""
+    """Fetch the most recent reading per tank (for delivery detection).
+    One indexed LIMIT 1 lookup per tank (idx_readings_tank_time). The old
+    DISTINCT ON over the whole readings table re-read every reading ever
+    taken on every poll, which only gets slower as history grows."""
     sql = text(
         """
-        SELECT DISTINCT ON (tank_id)
-            tank_id, polled_at, volume_gallons, ullage_gallons,
-            height_inches, water_inches, temperature_f
-        FROM readings
-        ORDER BY tank_id, polled_at DESC
+        SELECT t.id AS tank_id, r.polled_at, r.volume_gallons, r.ullage_gallons,
+               r.height_inches, r.water_inches, r.temperature_f
+        FROM tanks t
+        CROSS JOIN LATERAL (
+            SELECT polled_at, volume_gallons, ullage_gallons,
+                   height_inches, water_inches, temperature_f
+            FROM readings
+            WHERE readings.tank_id = t.id
+            ORDER BY polled_at DESC
+            LIMIT 1
+        ) r
         """
     )
     result: dict[int, TankReading] = {}
@@ -679,55 +691,78 @@ def main() -> None:
     TICK_SECONDS = 15
     while True:
         try:
-            settings = get_settings(engine)
-        except Exception as exc:
-            logger.warning("Could not read settings (%s), using last known config", exc)
-            settings = {}
-
-        interval_minutes = int(settings.get("poll_interval_minutes") or cfg.polling.interval_minutes)
-        aligned = (settings.get("poll_aligned") or "true").lower() == "true"
-        poll_now_requested = bool(settings.get("poll_now_requested_at"))
-
-        now = datetime.now(tz=timezone.utc)
-        should_poll = False
-
-        if poll_now_requested:
-            should_poll = True
-            try:
-                clear_poll_now(engine)
-            except Exception:
-                pass
-        elif aligned:
-            slot = current_aligned_slot(now, interval_minutes)
-            if slot != last_slot_polled and now >= slot:
-                should_poll = True
-                last_slot_polled = slot
-        else:
-            if now - last_poll_at >= timedelta(minutes=interval_minutes):
-                should_poll = True
-
-        if should_poll:
-            poller.run_poll()
-            last_poll_at = datetime.now(tz=timezone.utc)
-            last_slot_polled = current_aligned_slot(last_poll_at, interval_minutes)
-
-        commander_sync_interval = int(
-            settings.get("commander_sync_interval_minutes")
-            or os.environ.get("COMMANDER_PRICE_SYNC_INTERVAL_MINUTES", "60")
-        )
-        if now - last_commander_sync_at >= timedelta(minutes=commander_sync_interval):
-            sync_commander_prices(engine, settings)
-            last_commander_sync_at = now
-
-        # Heartbeat: cheap, frequent — independent of the full sync above so
-        # "last checked" in Settings -> Commander price sync stays within a
-        # few minutes of reality instead of up to an hour stale.
-        commander_heartbeat_interval = int(os.environ.get("COMMANDER_HEARTBEAT_INTERVAL_MINUTES", "5"))
-        if now - last_commander_heartbeat_at >= timedelta(minutes=commander_heartbeat_interval):
-            check_commander_heartbeat(engine, settings)
-            last_commander_heartbeat_at = now
-
+            last_poll_at, last_slot_polled, last_commander_sync_at, last_commander_heartbeat_at = _tick(
+                engine, cfg, poller, last_poll_at, last_slot_polled,
+                last_commander_sync_at, last_commander_heartbeat_at,
+            )
+        except Exception:
+            # Anything unexpected (DB blip mid-tick, a bad value typed into
+            # Settings) used to escape this loop and crash the container into
+            # a restart loop. Log it and try again next tick instead.
+            logger.exception("Scheduler tick failed; retrying in %ss", TICK_SECONDS)
         time.sleep(TICK_SECONDS)
+
+
+def _int_setting(settings: dict, key: str, fallback: int) -> int:
+    try:
+        return int(settings.get(key) or fallback)
+    except (TypeError, ValueError):
+        logger.warning("Ignoring non-numeric setting %s=%r", key, settings.get(key))
+        return fallback
+
+
+def _tick(engine, cfg, poller, last_poll_at, last_slot_polled, last_commander_sync_at, last_commander_heartbeat_at):
+    """One pass of the scheduling loop. Returns the updated timestamps."""
+    try:
+        settings = get_settings(engine)
+    except Exception as exc:
+        logger.warning("Could not read settings (%s), using last known config", exc)
+        settings = {}
+
+    interval_minutes = _int_setting(settings, "poll_interval_minutes", cfg.polling.interval_minutes)
+    aligned = (settings.get("poll_aligned") or "true").lower() == "true"
+    poll_now_requested = bool(settings.get("poll_now_requested_at"))
+
+    now = datetime.now(tz=timezone.utc)
+    should_poll = False
+
+    if poll_now_requested:
+        should_poll = True
+        try:
+            clear_poll_now(engine)
+        except Exception:
+            pass
+    elif aligned:
+        slot = current_aligned_slot(now, interval_minutes)
+        if slot != last_slot_polled and now >= slot:
+            should_poll = True
+            last_slot_polled = slot
+    else:
+        if now - last_poll_at >= timedelta(minutes=interval_minutes):
+            should_poll = True
+
+    if should_poll:
+        poller.run_poll()
+        last_poll_at = datetime.now(tz=timezone.utc)
+        last_slot_polled = current_aligned_slot(last_poll_at, interval_minutes)
+
+    commander_sync_interval = _int_setting(
+        settings, "commander_sync_interval_minutes",
+        int(os.environ.get("COMMANDER_PRICE_SYNC_INTERVAL_MINUTES", "60")),
+    )
+    if now - last_commander_sync_at >= timedelta(minutes=commander_sync_interval):
+        sync_commander_prices(engine, settings)
+        last_commander_sync_at = now
+
+    # Heartbeat: cheap, frequent — independent of the full sync above so
+    # "last checked" in Settings -> Commander price sync stays within a
+    # few minutes of reality instead of up to an hour stale.
+    commander_heartbeat_interval = int(os.environ.get("COMMANDER_HEARTBEAT_INTERVAL_MINUTES", "5"))
+    if now - last_commander_heartbeat_at >= timedelta(minutes=commander_heartbeat_interval):
+        check_commander_heartbeat(engine, settings)
+        last_commander_heartbeat_at = now
+
+    return last_poll_at, last_slot_polled, last_commander_sync_at, last_commander_heartbeat_at
 
 
 if __name__ == "__main__":

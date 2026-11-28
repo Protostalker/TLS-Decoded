@@ -34,18 +34,26 @@ RUN printf 'server {\n\
         proxy_set_header Host $host;\n\
         proxy_set_header X-Real-IP $remote_addr;\n\
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n\
-        proxy_read_timeout 30s;\n\
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;\n\
+        proxy_read_timeout 60s;\n\
         proxy_connect_timeout 10s;\n\
     }\n\
     location /ingest/ {\n\
+        client_max_body_size 4m;\n\
         proxy_pass http://cloud-api:8000;\n\
         proxy_http_version 1.1;\n\
         proxy_set_header Host $host;\n\
-        proxy_read_timeout 30s;\n\
+        proxy_set_header X-Real-IP $remote_addr;\n\
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n\
+        proxy_read_timeout 60s;\n\
     }\n\
-    location ~* \\.(js|css|png|jpg|svg|ico|woff|woff2)$ {\n\
+    location /assets/ {\n\
         expires 1y;\n\
         add_header Cache-Control "public, immutable";\n\
+        try_files $uri =404;\n\
+    }\n\
+    location = /index.html {\n\
+        add_header Cache-Control "no-cache";\n\
     }\n\
     gzip on;\n\
     gzip_types text/plain text/css application/json application/javascript text/xml image/svg+xml;\n\

@@ -14,6 +14,8 @@ Rotating or revoking one type never touches the other.
 """
 import hashlib
 import secrets
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -131,6 +133,29 @@ def redeem_magic_link(db: Session, token: str) -> User:
     return user
 
 
+def client_ip(request: Request) -> Optional[str]:
+    """The real client address. Behind the portal's nginx (and usually a
+    second reverse proxy in front of that), request.client.host is just the
+    proxy's container IP, which made every session and device show the same
+    192.168.x.x address. Display/audit use only: never trust this for auth."""
+    fwd = request.headers.get("x-forwarded-for")
+    if fwd:
+        first = fwd.split(",")[0].strip()
+        if first:
+            return first
+    real = request.headers.get("x-real-ip")
+    if real:
+        return real.strip()
+    return request.client.host if request.client else None
+
+
+def request_is_https(request: Request) -> bool:
+    """True when the browser reached us over HTTPS (directly or via a proxy
+    that sets X-Forwarded-Proto), so session cookies can be marked Secure."""
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    return proto == "https" or request.url.scheme == "https"
+
+
 def _extract_token(request: Request, authorization: Optional[str]) -> Optional[str]:
     if authorization and authorization.lower().startswith("bearer "):
         return authorization[7:].strip()
@@ -164,9 +189,19 @@ def get_current_user(
     if not user or not user.active:
         raise HTTPException(status_code=401, detail="User inactive")
 
-    sess.last_used_at = now
-    db.commit()
+    # Only write last_used_at when it's stale. Updating it on literally every
+    # request meant one UPDATE + COMMIT per API call (a dashboard load is
+    # ~10 calls) for a value that's only ever shown to the minute.
+    last = sess.last_used_at
+    if last is not None and last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)
+    if last is None or now - last > SESSION_TOUCH_INTERVAL:
+        sess.last_used_at = now
+        db.commit()
     return user
+
+
+SESSION_TOUCH_INTERVAL = timedelta(minutes=5)
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
@@ -200,6 +235,35 @@ def require_not_degraded(user: User = Depends(get_current_user), db: Session = D
 
 
 # ── Device auth (station -> Ingest API) ─────────────────────────────────────
+#
+# Device secrets are stored as bcrypt hashes, and every station hits 3-4
+# ingest endpoints on every sync tick. bcrypt is deliberately slow (~0.1-0.3s
+# of CPU), so at fleet scale that alone would pin a core. After one
+# successful bcrypt check we remember (device_id -> sha256(secret)) for a
+# while; later requests with the same secret are a cheap constant-time
+# compare. The secret is 256 random bits, so sha256 is as safe here as it is
+# for session tokens. Rotating the secret or deactivating the station takes
+# effect within DEVICE_AUTH_CACHE_SECONDS (the station row is still loaded
+# and its `active` flag checked on every request).
+
+DEVICE_AUTH_CACHE_SECONDS = 600
+_device_auth_cache: dict[str, tuple[str, str, float]] = {}  # device_id -> (secret_sha, bcrypt_hash, expires)
+_device_auth_lock = threading.Lock()
+
+
+def _device_secret_ok(device_id: str, raw_secret: str, stored_hash: str) -> bool:
+    digest = hashlib.sha256(raw_secret.encode()).hexdigest()
+    now = time.monotonic()
+    with _device_auth_lock:
+        hit = _device_auth_cache.get(device_id)
+    if hit and hit[2] > now and hit[1] == stored_hash and secrets.compare_digest(hit[0], digest):
+        return True
+    if not verify_secret(raw_secret, stored_hash):
+        return False
+    with _device_auth_lock:
+        _device_auth_cache[device_id] = (digest, stored_hash, now + DEVICE_AUTH_CACHE_SECONDS)
+    return True
+
 
 def verify_device(
     db: Session = Depends(get_db),
@@ -211,7 +275,7 @@ def verify_device(
     station = db.query(Station).filter(Station.device_id == x_station_device_id).first()
     if not station or not station.active:
         raise HTTPException(status_code=401, detail="Unknown or inactive station")
-    if not verify_secret(x_station_device_secret, station.device_secret_hash):
+    if not _device_secret_ok(station.device_id, x_station_device_secret, station.device_secret_hash):
         raise HTTPException(status_code=401, detail="Invalid device credential")
     return station
 

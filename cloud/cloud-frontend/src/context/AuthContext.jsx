@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { api } from '../api/client.js'
+import { api, SESSION_EXPIRED_EVENT } from '../api/client.js'
 
 const AuthContext = createContext(null)
 
@@ -27,6 +27,17 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => { refresh() }, [refresh])
+
+  // Any API call that comes back 401 (session expired/revoked) drops us to
+  // the login screen. See api/client.js.
+  useEffect(() => {
+    const onExpired = () => {
+      api.setSessionToken(null)
+      setUser(null)
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  }, [])
 
   const login = async (email, password, duration) => {
     const res = await api.login(email, password, duration)

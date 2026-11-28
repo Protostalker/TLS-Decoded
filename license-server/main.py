@@ -9,9 +9,10 @@ verification, no signing keys, no JWT files to generate or lose.
   - Each License row is a passphrase you chose yourself when you created
     it, with a use limit (how many different Cloud Utility instances may
     activate with it — default 1) and a fixed expiry date set at creation.
-  - The MASTER_PASSPHRASE (default "PermissionGranted200") is auto-seeded
-    on first boot as a License with unlimited uses and no expiry — always
-    works out of the box, no admin API call needed to set it up.
+  - If MASTER_PASSPHRASE is set, it is auto-seeded on first boot as a
+    License with unlimited uses and no expiry. There is deliberately NO
+    default any more: the old built-in default was published in this repo,
+    so anyone could have activated an unlimited Cloud Utility with it.
   - See models.py's module docstring for how "1-time use" and "phones
     home every day" coexist (LicenseRedemption — binding an instance_id to
     a license consumes a use; a routine re-check from an already-bound
@@ -49,9 +50,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MASTER_PASSPHRASE_DEFAULT = "PermissionGranted200"
-
-
 @app.on_event("startup")
 def startup_event():
     Base.metadata.create_all(bind=engine)
@@ -61,12 +59,15 @@ def startup_event():
 
 def _bootstrap_master_license() -> None:
     """First-run convenience: auto-create the master (unlimited-use,
-    never-expires) license if it doesn't exist yet. No-op on every run
-    after that — safe to call every startup. Override the phrase via
-    MASTER_PASSPHRASE if you don't want the shared default in a real
-    deployment (it's already public — it's in this repo's history)."""
-    phrase = os.environ.get("MASTER_PASSPHRASE", MASTER_PASSPHRASE_DEFAULT).strip()
+    never-expires) license from MASTER_PASSPHRASE if it's set and doesn't
+    exist yet. No-op otherwise. Pick a long private phrase; never commit it.
+
+    NOTE: a license DB seeded by an older build still contains the old
+    public default as an active master row. Suspend it via the admin API
+    (see README.md) once your own instances use a private code."""
+    phrase = os.environ.get("MASTER_PASSPHRASE", "").strip()
     if not phrase:
+        logger.info("MASTER_PASSPHRASE not set; no master license seeded.")
         return
     db = SessionLocal()
     try:

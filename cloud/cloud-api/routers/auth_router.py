@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
-from auth import create_session, get_current_user, hash_token, redeem_magic_link, verify_secret, _extract_token
+from auth import (
+    client_ip, create_session, get_current_user, hash_token, redeem_magic_link, request_is_https,
+    verify_secret, _extract_token,
+)
 from database import get_db
 from models import Customer, User, UserSession
 from schemas import LoginRequest, LoginResponse, MagicLoginRequest, MeOut, SessionOut
@@ -34,14 +37,14 @@ def login(body: LoginRequest, request: Request, response: Response, db: Session 
     token = create_session(
         db, user, duration=body.duration,
         user_agent=request.headers.get("user-agent"),
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
     )
 
     # Cookie for browser use; the token is also returned in the body for
     # non-cookie (e.g. mobile) clients that want to send it as a Bearer token.
     max_age = None if body.duration == "never" else (90 * 86400 if body.duration == "90d" else None)
     response.set_cookie(
-        COOKIE_NAME, token, httponly=True, samesite="lax", max_age=max_age, path="/",
+        COOKIE_NAME, token, httponly=True, samesite="lax", secure=request_is_https(request), max_age=max_age, path="/",
     )
     return LoginResponse(token=token, user=_me_out(db, user))
 
@@ -57,9 +60,9 @@ def magic_login(body: MagicLoginRequest, request: Request, response: Response, d
     token = create_session(
         db, user, duration="90d",
         user_agent=request.headers.get("user-agent"),
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
     )
-    response.set_cookie(COOKIE_NAME, token, httponly=True, samesite="lax", max_age=90 * 86400, path="/")
+    response.set_cookie(COOKIE_NAME, token, httponly=True, samesite="lax", secure=request_is_https(request), max_age=90 * 86400, path="/")
     return LoginResponse(token=token, user=_me_out(db, user))
 
 

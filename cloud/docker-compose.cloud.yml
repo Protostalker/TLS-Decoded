@@ -25,7 +25,11 @@ services:
     volumes:
       - cloud_pgdata:/var/lib/postgresql/data
     ports:
-      - "${CLOUD_DB_PORT:-5433}:5432"   # distinct host port from the station db's 5432, so both can run on one box
+      # Loopback-only by default: the stack talks to Postgres over the Docker
+      # network and never needs this port. Set CLOUD_DB_BIND=0.0.0.0 in .env
+      # if you deliberately want to reach the DB from another machine.
+      - "${CLOUD_DB_BIND:-127.0.0.1}:${CLOUD_DB_PORT:-5433}:5432"   # distinct host port from the station db's 5432
+    restart: unless-stopped   # was missing here: after a reboot the DB stayed down and the API 500'd
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tls_cloud -d tls_decoded_cloud"]
       interval: 10s
@@ -90,9 +94,9 @@ services:
       # Hash, not plaintext — see ../license-server/README.md's Key
       # management section and ../license-server/hash_secret.py.
       LICENSE_SERVER_ADMIN_TOKEN_HASH: ${LICENSE_SERVER_ADMIN_TOKEN_HASH:-}
-      # Optional override for the auto-seeded master passphrase (default
-      # "PermissionGranted200" if unset) — unlimited uses, never expires.
-      MASTER_PASSPHRASE: ${MASTER_PASSPHRASE:-PermissionGranted200}
+      # Optional: seeds an unlimited, never-expiring master license on first
+      # boot. No default (the old built-in one was public). Keep it private.
+      MASTER_PASSPHRASE: ${MASTER_PASSPHRASE:-}
     volumes:
       - license_data:/data
     ports:

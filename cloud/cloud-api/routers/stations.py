@@ -1003,10 +1003,11 @@ def station_forecast(
                 text(
                     f"SELECT polled_at, volume_gallons FROM cloud_readings "
                     f"WHERE station_id = :sid AND tank_local_id = :tlid "
-                    f"AND volume_gallons IS NOT NULL AND polled_at::date IN ({placeholders}) "
+                    f"AND volume_gallons IS NOT NULL "
+                    f"AND (polled_at AT TIME ZONE :tz)::date IN ({placeholders}) "
                     f"ORDER BY polled_at ASC"
                 ),
-                {"sid": station_id, "tlid": tank.local_id,
+                {"sid": station_id, "tlid": tank.local_id, "tz": str(tz),
                  **{f"d{i}": d for i, d in enumerate(candidates)}},
             ).fetchall()
             hist_rows = [(r[0] if r[0].tzinfo else r[0].replace(tzinfo=timezone.utc), float(r[1])) for r in hist]

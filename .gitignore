@@ -8,6 +8,7 @@ __pycache__/
 *.pyo
 .venv/
 venv/
+.pytest_cache/
 
 # ── Node / frontend ──────────────────────────────────────────────────────────
 node_modules/
@@ -36,7 +37,8 @@ firmware/esp32/secrets/
 
 # ── Cloud (local dev/test byproducts) ─────────────────────────────────────────
 cloud/cloud-api/*.db
-cloud/cloud-frontend/vite.config.js.timestamp-*.mjs
+# Vite writes these next to vite.config.js when a dev server crashes
+**/vite.config.js.timestamp-*.mjs
 
 # ── Misc ─────────────────────────────────────────────────────────────────────
 probe_output.txt
