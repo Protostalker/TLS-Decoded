@@ -41,9 +41,15 @@ flashing, since the WT32-ETH01 has no USB port.
 |---|---|
 | MAX3232 VCC | WT32 **3V3** (not 5 V, so its TTL side matches the ESP32) |
 | MAX3232 GND | WT32 GND |
-| MAX3232 TTL **TX** | WT32 **IO5** (labelled RXD, UART2 RX) |
-| MAX3232 TTL **RX** | WT32 **IO17** (labelled TXD, UART2 TX) |
+| MAX3232 TTL **TXD** | WT32 **IO17** (labelled TXD, UART2 TX) |
+| MAX3232 TTL **RXD** | WT32 **IO5** (labelled RXD, UART2 RX) |
 | MAX3232 DB9 | Console port 6, same null-modem arrangement as today: 2/3 crossed, 5 straight |
+
+**TTL side, straight through (TXD to TXD, RXD to RXD).** The MAX3232
+modules bought for this project label their TTL pins from the ESP32's
+side, so they are *not* crossed (confirmed on site, Gardena, Dec 2 2026).
+Other modules may label them the other way: if a 2-3 loopback on the
+DB9 gives "no response", swap the two TTL wires.
 
 MAX3232 modules differ on whether their DB9 is DTE or DCE. If nothing comes
 back (`status` shows `polls fail`, and the error says "no response"), swap
