@@ -290,6 +290,13 @@ def _migrate_schema() -> None:
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_cloud_prices_station_tank_time ON cloud_fuel_prices (station_id, tank_local_id, effective_at)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_edge_raw_received ON edge_raw_readings (received_at)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_edge_raw_device ON edge_raw_readings (device_pk, id)"))
+        # Edge firmware 0.2.0: Poll now / Serial scan actions, fast check-in,
+        # per-reading serial diagnostics.
+        conn.execute(text("ALTER TABLE edge_devices ADD COLUMN IF NOT EXISTS poll_requested_at TIMESTAMPTZ"))
+        conn.execute(text("ALTER TABLE edge_devices ADD COLUMN IF NOT EXISTS scan_requested_at TIMESTAMPTZ"))
+        conn.execute(text("ALTER TABLE edge_devices ADD COLUMN IF NOT EXISTS fast_until TIMESTAMPTZ"))
+        conn.execute(text("ALTER TABLE edge_raw_readings ADD COLUMN IF NOT EXISTS error_code TEXT"))
+        conn.execute(text("ALTER TABLE edge_raw_readings ADD COLUMN IF NOT EXISTS diag_json TEXT"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sessions_user ON sessions (user_id)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_notifications_user ON notifications (user_id, created_at)"))
         # Columns from an earlier (JWT/signing-key based) design, now unused

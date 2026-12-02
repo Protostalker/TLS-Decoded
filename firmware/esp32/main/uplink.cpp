@@ -18,7 +18,7 @@
 #include "mbedtls/base64.h"
 #include "net.hpp"
 #include "ota.hpp"
-#include "serial_poller.hpp"
+#include "polldiag.hpp"
 #include "state.hpp"
 #include "store.hpp"
 
@@ -36,6 +36,46 @@ static std::string b64(const std::string &in) {
         return "";
     out.resize(olen);
     return out;
+}
+
+// 0.2.0 diagnostics: facts only (bytes, counters, timings). The cloud and
+// the UI interpret them. 0.1.0 clouds ignore the extra fields.
+static void add_diag(cJSON *o, const Reading &r) {
+    cJSON_AddStringToObject(o, "error_code", errcode_name(r.code));
+    cJSON *d = cJSON_AddObjectToObject(o, "diag");
+    cJSON_AddStringToObject(d, "tx_hex", to_hex(r.diag.tx).c_str());
+    cJSON_AddNumberToObject(d, "rx_len", r.diag.rx_len);
+    cJSON_AddStringToObject(d, "rx_head_hex", to_hex(r.raw, 64).c_str());
+    cJSON_AddNumberToObject(d, "first_byte_ms", r.diag.first_byte_ms);
+    cJSON_AddNumberToObject(d, "frame_err", r.diag.errs.frame);
+    cJSON_AddNumberToObject(d, "parity_err", r.diag.errs.parity);
+    cJSON_AddNumberToObject(d, "break_cnt", r.diag.errs.brk);
+    cJSON_AddNumberToObject(d, "fifo_ovf", r.diag.errs.fifo_ovf);
+    cJSON_AddNumberToObject(d, "buf_full", r.diag.errs.buf_full);
+    cJSON_AddBoolToObject(d, "echo", r.diag.echo);
+    cJSON_AddStringToObject(d, "uart", uart_desc(r.diag.baud, r.diag.fmt).c_str());
+    cJSON_AddNumberToObject(d, "attempt", r.diag.attempt);
+    if (!r.scan.empty()) {
+        cJSON *a = cJSON_AddArrayToObject(d, "scan");
+        for (auto &e : r.scan) {
+            cJSON *x = cJSON_CreateObject();
+            cJSON_AddStringToObject(x, "uart", uart_desc(e.baud, e.fmt).c_str());
+            cJSON_AddNumberToObject(x, "baud", e.baud);
+            cJSON_AddStringToObject(x, "format", serfmt_name(e.fmt));
+            cJSON_AddNumberToObject(x, "rx_len", e.rx_len);
+            cJSON_AddStringToObject(x, "error_code", errcode_name(e.code));
+            cJSON_AddNumberToObject(x, "frame_err", e.frame_err);
+            cJSON_AddItemToArray(a, x);
+        }
+        int best = scan_best(r.scan);
+        if (best >= 0) {
+            cJSON_AddStringToObject(d, "best", uart_desc(r.scan[best].baud, r.scan[best].fmt).c_str());
+            cJSON_AddNumberToObject(d, "best_baud", r.scan[best].baud);
+            cJSON_AddStringToObject(d, "best_format", serfmt_name(r.scan[best].fmt));
+        } else {
+            cJSON_AddNullToObject(d, "best");
+        }
+    }
 }
 
 enum class UpResult { Ok, Transient, AuthFail, Rejected };
@@ -70,6 +110,7 @@ static UpResult upload_once(const Config &c, size_t *sent_out) {
         if (!r.raw.empty()) cJSON_AddStringToObject(o, "raw_b64", b64(r.raw).c_str());
         if (!r.error.empty()) cJSON_AddStringToObject(o, "error", r.error.c_str());
         cJSON_AddNumberToObject(o, "duration_ms", r.duration_ms);
+        if (r.has_diag) add_diag(o, r);
         cJSON_AddItemToArray(arr, o);
     }
     char *json = cJSON_PrintUnformatted(root);
@@ -120,15 +161,19 @@ static UpResult upload_once(const Config &c, size_t *sent_out) {
     const cJSON *cv = cJSON_GetObjectItemCaseSensitive(resp, "config_version");
     const cJSON *cfgj = cJSON_GetObjectItemCaseSensitive(resp, "config");
     if (cJSON_IsObject(cfgj) && cJSON_IsNumber(cv)) {
-        uint32_t old_baud = c.serial_baud;
+        // Baud/format changes are applied by the poll task before its next
+        // exchange (it owns the UART).
         if (cfg_apply_cloud(cfgj, cv->valueint)) net_config_changed();
-        if (cfg_get().serial_baud != old_baud) serial_set_baud(cfg_get().serial_baud);
     }
     const cJSON *act;
     cJSON_ArrayForEach(act, cJSON_GetObjectItemCaseSensitive(resp, "actions")) {
         if (!cJSON_IsString(act)) continue;
         if (strcmp(act->valuestring, "ota_check") == 0) g_rt.req_ota_check = true;
         if (strcmp(act->valuestring, "reboot") == 0) g_rt.req_reboot = true;
+        if (strcmp(act->valuestring, "poll_now") == 0 && !pd_request_poll())
+            ESP_LOGI(TAG, "poll_now from cloud ignored (a poll was requested < 10 s ago)");
+        if (strcmp(act->valuestring, "serial_scan") == 0 && !pd_request_scan())
+            ESP_LOGI(TAG, "serial_scan from cloud ignored (one is already queued or running)");
     }
     cJSON_Delete(resp);
     ota_report_delivered();

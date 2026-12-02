@@ -64,6 +64,17 @@ static void load_locked() {
         c.wifi_prev_pass = get_s(h, "wifi_ppass", "");
         c.wifi_trial = get_u(h, "wifi_trial", 0) != 0;
         c.ap_pass = get_s(h, "ap_pass", c.ap_pass);
+        c.eth_ip.mode = get_s(h, "ip_mode", "dhcp");
+        c.eth_ip.ip = get_s(h, "st_ip", "");
+        c.eth_ip.mask = get_s(h, "st_mask", "");
+        c.eth_ip.gw = get_s(h, "st_gw", "");
+        c.eth_ip.dns = get_s(h, "st_dns", "");
+        c.eth_ip_prev = get_s(h, "ip_prev", "");
+        c.eth_ip_trial = get_u(h, "ip_trial", 0) != 0;
+        {
+            std::string err;
+            if (!ip_settings_normalize(c.eth_ip, err)) { ESP_LOGW(TAG, "stored IP settings invalid (%s); using DHCP", err.c_str()); c.eth_ip.mode = "dhcp"; }
+        }
         c.poll_interval_s = get_u(h, "poll_s", c.poll_interval_s);
         c.upload_interval_s = get_u(h, "upload_s", c.upload_interval_s);
         c.ota_check_interval_s = get_u(h, "ota_s", c.ota_check_interval_s);
@@ -71,6 +82,9 @@ static void load_locked() {
         if (!cmds.empty()) c.commands = cmds;
         c.serial_baud = get_u(h, "baud", c.serial_baud);
         c.serial_timeout_ms = get_u(h, "ser_to", c.serial_timeout_ms);
+        SerFmt f;
+        if (serfmt_parse(get_s(h, "ser_fmt", "8N1"), f)) c.serial_format = f;
+        c.local_actions = get_u(h, "loc_act", 0) != 0;
         nvs_close(h);
     }
     while (!c.cloud_url.empty() && c.cloud_url.back() == '/') c.cloud_url.pop_back();
@@ -92,12 +106,21 @@ static void save_locked() {
     nvs_set_str(h, "wifi_ppass", c.wifi_prev_pass.c_str());
     nvs_set_u32(h, "wifi_trial", c.wifi_trial ? 1 : 0);
     nvs_set_str(h, "ap_pass", c.ap_pass.c_str());
+    nvs_set_str(h, "ip_mode", c.eth_ip.mode.c_str());
+    nvs_set_str(h, "st_ip", c.eth_ip.ip.c_str());
+    nvs_set_str(h, "st_mask", c.eth_ip.mask.c_str());
+    nvs_set_str(h, "st_gw", c.eth_ip.gw.c_str());
+    nvs_set_str(h, "st_dns", c.eth_ip.dns.c_str());
+    nvs_set_str(h, "ip_prev", c.eth_ip_prev.c_str());
+    nvs_set_u32(h, "ip_trial", c.eth_ip_trial ? 1 : 0);
     nvs_set_u32(h, "poll_s", c.poll_interval_s);
     nvs_set_u32(h, "upload_s", c.upload_interval_s);
     nvs_set_u32(h, "ota_s", c.ota_check_interval_s);
     nvs_set_str(h, "commands", join(c.commands).c_str());
     nvs_set_u32(h, "baud", c.serial_baud);
     nvs_set_u32(h, "ser_to", c.serial_timeout_ms);
+    nvs_set_str(h, "ser_fmt", serfmt_name(c.serial_format));
+    nvs_set_u32(h, "loc_act", c.local_actions ? 1 : 0);
     esp_err_t err = nvs_commit(h);
     nvs_close(h);
     if (err != ESP_OK) ESP_LOGE(TAG, "nvs_commit: %s", esp_err_to_name(err));
@@ -165,6 +188,12 @@ bool cfg_apply_cloud(const cJSON *j, int32_t version) {
             c.serial_baud = clamp_u(it->valueint, 1200, 115200, c.serial_baud);
         if ((it = cJSON_GetObjectItemCaseSensitive(j, "serial_timeout_ms")) && cJSON_IsNumber(it))
             c.serial_timeout_ms = clamp_u(it->valueint, 1000, 60000, c.serial_timeout_ms);
+        if ((it = cJSON_GetObjectItemCaseSensitive(j, "serial_format")) && cJSON_IsString(it) && it->valuestring) {
+            SerFmt f;
+            if (serfmt_parse(it->valuestring, f)) c.serial_format = f;
+        }
+        if ((it = cJSON_GetObjectItemCaseSensitive(j, "local_actions")) && (cJSON_IsBool(it) || cJSON_IsNumber(it)))
+            c.local_actions = cJSON_IsBool(it) ? cJSON_IsTrue(it) : it->valueint != 0;
         if ((it = cJSON_GetObjectItemCaseSensitive(j, "commands")) && cJSON_IsArray(it)) {
             std::vector<std::string> cmds;
             const cJSON *e;
@@ -194,6 +223,31 @@ bool cfg_apply_cloud(const cJSON *j, int32_t version) {
                 }
                 c.wifi_ssid = ns;
                 c.wifi_pass = np;
+                net_changed = true;
+            }
+        }
+        // Ethernet addressing. Any of the keys present = the cloud's full
+        // set (missing ones keep their value). A change is on trial: net.cpp
+        // reverts it if the cloud can't be reached with the new settings.
+        static const char *ip_keys[] = {"eth_ip_mode", "static_ip", "static_mask", "static_gw", "static_dns"};
+        bool any_ip = false;
+        for (auto k : ip_keys) if (cJSON_GetObjectItemCaseSensitive(j, k)) any_ip = true;
+        if (any_ip) {
+            IpSettings n = c.eth_ip;
+            std::string *dst[] = {&n.mode, &n.ip, &n.mask, &n.gw, &n.dns};
+            for (int i = 0; i < 5; i++) {
+                const cJSON *v = cJSON_GetObjectItemCaseSensitive(j, ip_keys[i]);
+                if (cJSON_IsString(v) && v->valuestring) *dst[i] = v->valuestring;
+                else if (cJSON_IsNull(v)) dst[i]->clear();
+            }
+            if (n.mode.empty()) n.mode = "dhcp";
+            std::string err;
+            if (!ip_settings_normalize(n, err)) {
+                ESP_LOGW(TAG, "Cloud IP settings rejected: %s", err.c_str());
+            } else if (n != c.eth_ip) {
+                if (!c.eth_ip_trial) c.eth_ip_prev = ip_settings_pack(c.eth_ip);   // keep the last known-good
+                c.eth_ip = n;
+                c.eth_ip_trial = true;
                 net_changed = true;
             }
         }

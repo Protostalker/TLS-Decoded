@@ -8,7 +8,8 @@
 //                 check for firmware updates
 //   net task    : Ethernet primary, WiFi backup, setup hotspot
 //   console     : USB serial setup commands (type "help")
-//   webui       : read-only LAN status page, setup form on the hotspot
+//   webui       : LAN status page (read-only, plus Poll now / Serial scan when
+//                 local_actions is on), setup form on the hotspot
 #include <sys/time.h>
 #include <ctime>
 #include <algorithm>
@@ -25,6 +26,7 @@
 #include "freertos/task.h"
 #include "health.hpp"
 #include "net.hpp"
+#include "polldiag.hpp"
 #include "nvs_flash.h"
 #include "ota.hpp"
 #include "serial_poller.hpp"
@@ -62,21 +64,33 @@ static int64_t unix_now() {
     return tv.tv_sec;
 }
 
-static void poll_once() {
+static Reading make_reading(const std::string &cmd, const SerialResult &s) {
+    Reading r;
+    r.boot = g_rt.boot_count;
+    r.seq = ++g_rt.seq;
+    r.ts = g_rt.time_synced ? unix_now() : 0;
+    r.uptime_ms = esp_timer_get_time() / 1000;
+    r.duration_ms = (uint16_t)std::min<uint32_t>(s.duration_ms, 65535);
+    r.ok = s.ok;
+    r.cmd = cmd;
+    r.error = s.error;
+    r.raw = s.raw;
+    r.has_diag = true;
+    r.code = s.code;
+    r.diag = s.diag;
+    return r;
+}
+
+// requested = triggered by Poll now (LAN page, console or cloud): upload
+// right away so the result shows up within seconds.
+static void poll_once(bool requested) {
     Config c = cfg_get();
+    serial_configure(c.serial_baud, c.serial_format);   // picks up cloud/console changes
     for (auto &cmd : c.commands) {
         SerialResult s = serial_exchange(cmd, c.serial_timeout_ms);
-        Reading r;
-        r.boot = g_rt.boot_count;
-        r.seq = ++g_rt.seq;
-        r.ts = g_rt.time_synced ? unix_now() : 0;
-        r.uptime_ms = esp_timer_get_time() / 1000;
-        r.duration_ms = (uint16_t)std::min<uint32_t>(s.duration_ms, 65535);
-        r.ok = s.ok;
-        r.cmd = cmd;
-        r.error = s.error;
-        r.raw = s.raw;
+        Reading r = make_reading(cmd, s);
         if (!store_append(r)) rt_set_error("could not write reading to flash buffer");
+        pd_record_poll(r);
         if (s.ok) {
             g_rt.polls_ok++;
             g_rt.last_serial_ok_us = esp_timer_get_time();
@@ -84,18 +98,55 @@ static void poll_once() {
                 nvs_set_u32_now("ser_ever", 1);   // from now on, OTA self-test requires a serial read
         } else {
             g_rt.polls_fail++;
-            rt_set_error("console: " + s.error);
+            rt_set_error(std::string("console: ") + errcode_name(s.code) + ": " + s.error);
         }
         esp_task_wdt_reset();
     }
+    if (requested) g_rt.req_upload_now = true;
+    rt_kick_uplink();
+}
+
+// Serial scan (diagnostic): the first configured command at every baud x
+// format. Runs in the poll task, so scheduled polls pause meanwhile, and
+// never changes settings on its own (the admin applies a result from the
+// cloud). The result is uploaded as a reading with cmd "scan".
+static void run_scan() {
+    Config c = cfg_get();
+    serial_configure(c.serial_baud, c.serial_format);
+    const std::string cmd = c.commands.empty() ? std::string("I20100") : c.commands[0];
+    int64_t t0 = esp_timer_get_time();
+    std::string best_raw;
+    std::vector<ScanEntry> rows = serial_scan(cmd, best_raw, pd_scan_progress);
+    int best = scan_best(rows);
+
+    SerialResult s;
+    s.duration_ms = (uint32_t)((esp_timer_get_time() - t0) / 1000);
+    s.ok = best >= 0;
+    s.raw = best_raw;
+    s.code = best >= 0 ? ErrCode::Ok : ErrCode::NoData;
+    s.error = best >= 0 ? "" : "Serial scan: no baud/format got a clean reply";
+    s.diag.tx = std::string(1, '\x01') + cmd;
+    s.diag.baud = best >= 0 ? rows[best].baud : c.serial_baud;
+    s.diag.fmt = best >= 0 ? rows[best].fmt : c.serial_format;
+    s.diag.rx_len = (uint32_t)best_raw.size();
+    s.diag.attempt = 1;
+    Reading r = make_reading("scan", s);
+    r.scan = rows;
+    if (!store_append(r)) rt_set_error("could not write scan result to flash buffer");
+    pd_scan_finished(rows, best);
+    ESP_LOGI(TAG, "Serial scan finished: %s", best >= 0 ? uart_desc(rows[best].baud, rows[best].fmt).c_str() : "no clean reply");
+    g_rt.req_upload_now = true;
     rt_kick_uplink();
 }
 
 static void poll_task(void *) {
     esp_task_wdt_add(nullptr);
     vTaskDelay(pdMS_TO_TICKS(5000));   // first poll soon after boot (helps the OTA self-test)
+    bool requested = false;
     for (;;) {
-        poll_once();
+        if (pd_take_scan_request()) run_scan();
+        else poll_once(requested);
+        requested = false;
         // Sleep until the next slot. With a synced clock, align to wall-clock
         // multiples of the interval (same idea as the PC poller's aligned
         // polls), so readings from different stations line up.
@@ -107,10 +158,11 @@ static void poll_task(void *) {
             wait = interval - (now % interval);
             if (wait < 10) wait += interval;
         }
-        for (int64_t i = 0; i < wait; i++) {
-            vTaskDelay(pdMS_TO_TICKS(1000));
+        for (int64_t i = 0; i < wait * 4; i++) {
+            vTaskDelay(pdMS_TO_TICKS(250));
             esp_task_wdt_reset();
-            if (g_rt.req_poll_now.exchange(false)) break;
+            if (g_rt.req_poll_now.exchange(false)) { requested = true; break; }
+            if (pd_scan_queued()) break;
         }
     }
 }
@@ -149,7 +201,7 @@ extern "C" void app_main(void) {
     cfg_init();
     store_init();
     ota_boot_checks();
-    serial_init(cfg_get().serial_baud);
+    serial_init(cfg_get().serial_baud, cfg_get().serial_format);
     net_init();
     webui_start();
     console_start();

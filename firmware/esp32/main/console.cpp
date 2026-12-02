@@ -10,6 +10,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "net.hpp"
+#include "polldiag.hpp"
+#include "serial_poller.hpp"
 #include "state.hpp"
 #include "store.hpp"
 
@@ -38,6 +40,14 @@ static void print_status() {
     printf("  net     mode=%s  active=%s  ip=%s  eth_link=%d  wifi=%s rssi=%d  setup=%d\n", c.net_mode.c_str(),
            net_iface_name(), rt_ip().c_str(), (int)g_rt.eth_link.load(), c.wifi_ssid.empty() ? "(none)" : c.wifi_ssid.c_str(),
            g_rt.wifi_rssi.load(), (int)g_rt.setup_mode.load());
+    {
+        EthInfo e = net_eth_info();
+        printf("  eth     %s  ip mode=%s%s\n", e.state.c_str(), c.eth_ip.mode.c_str(), c.eth_ip_trial ? " (on trial)" : "");
+        if (c.eth_ip.uses_static())
+            printf("          static %s/%s gw %s dns %s\n", c.eth_ip.ip.c_str(), c.eth_ip.mask.c_str(), c.eth_ip.gw.c_str(), c.eth_ip.dns.c_str());
+    }
+    printf("  serial  %s (configured %s)  LAN actions %s\n", uart_desc(serial_baud(), serial_format()).c_str(),
+           uart_desc(c.serial_baud, c.serial_format).c_str(), c.local_actions ? "on" : "off");
     printf("  poll    every %us  cmds=", (unsigned)c.poll_interval_s);
     for (auto &s : c.commands) printf("%s ", s.c_str());
     printf(" ok=%u fail=%u\n", (unsigned)g_rt.polls_ok, (unsigned)g_rt.polls_fail);
@@ -56,10 +66,16 @@ static void help() {
            "  wifi \"<ssid>\" [\"<password>\"]        set WiFi (backup to Ethernet in auto mode)\n"
            "  wifi off                            forget WiFi\n"
            "  net auto|eth|wifi                   Ethernet+WiFi backup / Ethernet only / WiFi only\n"
+           "  ip dhcp                             Ethernet address from DHCP (default)\n"
+           "  ip static <ip> <mask> <gw> [dns]    Ethernet static address (mask 255.255.255.0 or 24)\n"
+           "  ip fallback <ip> <mask> <gw> [dns]  DHCP first, that static address if no lease in 30 s\n"
            "  poll <seconds> | upload <seconds>   intervals\n"
            "  cmds I20100 [I20200 ...]            console report commands (I-reports only)\n"
-           "  baud 9600                           console serial baud\n"
+           "  baud 9600                           console serial baud (applied at the next poll)\n"
+           "  format 8N1|7E1|7O1                  console data format (applied at the next poll)\n"
            "  pollnow | uploadnow | ota           do it now\n"
+           "  diag                                last poll: result, line errors, bytes sent, hex dump\n"
+           "  scan                                try the first command at every baud/format (1-3 min)\n"
            "  setup | setup off                   open/close the setup hotspot\n"
            "  reboot | factory                    restart / erase all settings\n");
 }
@@ -84,6 +100,23 @@ static void handle(const std::string &line) {
         cfg_update([&](Config &x) { x.net_mode = t[1]; });
         net_config_changed();
         printf("Network mode %s (reboot recommended when switching to/from eth-only).\n", t[1].c_str());
+    } else if (c == "ip" && t.size() >= 2) {
+        IpSettings n;
+        n.mode = t[1];
+        if (n.mode == "dhcp" && t.size() == 2) {
+            n = cfg_get().eth_ip;   // keep the static values for a later switch back
+            n.mode = "dhcp";
+        } else if ((n.mode == "static" || n.mode == "fallback") && (t.size() == 5 || t.size() == 6)) {
+            n.ip = t[2]; n.mask = t[3]; n.gw = t[4]; n.dns = t.size() == 6 ? t[5] : "";
+        } else {
+            printf("Usage: ip dhcp | ip static|fallback <ip> <mask> <gw> [dns]\n");
+            return;
+        }
+        std::string err;
+        if (!ip_settings_normalize(n, err)) { printf("Rejected: %s\n", err.c_str()); return; }
+        cfg_update([&](Config &x) { x.eth_ip = n; x.eth_ip_trial = false; x.eth_ip_prev.clear(); });
+        net_config_changed();
+        printf("Ethernet IP: %s%s\n", n.mode.c_str(), n.uses_static() ? (" " + n.ip + "/" + n.mask + " gw " + n.gw + " dns " + n.dns).c_str() : "");
     } else if (c == "poll" && t.size() == 2) {
         int v = atoi(t[1].c_str());
         if (v < 30) { printf("min 30\n"); return; }
@@ -106,8 +139,20 @@ static void handle(const std::string &line) {
         int v = atoi(t[1].c_str());
         if (v < 1200 || v > 115200) { printf("1200-115200\n"); return; }
         cfg_update([&](Config &x) { x.serial_baud = (uint32_t)v; });
-        printf("Saved; reboot to apply.\n");
-    } else if (c == "pollnow") { g_rt.req_poll_now = true; printf("Polling...\n"); }
+        printf("Saved; applied at the next poll (try 'pollnow').\n");
+    } else if (c == "format" && t.size() == 2) {
+        SerFmt f;
+        if (!serfmt_parse(t[1], f)) { printf("8N1, 7E1 or 7O1\n"); return; }
+        cfg_update([&](Config &x) { x.serial_format = f; });
+        printf("Saved %s; applied at the next poll (try 'pollnow').\n", serfmt_name(f));
+    } else if (c == "pollnow") {
+        if (pd_request_poll()) printf("Polling... type 'diag' in a few seconds.\n");
+        else printf("A poll was requested less than 10 s ago; wait a moment.\n");
+    } else if (c == "diag") pd_print_last();
+    else if (c == "scan") {
+        if (pd_request_scan()) printf("Serial scan queued (1-3 minutes). Progress is logged; 'diag' or the status page shows results.\n");
+        else printf("A scan is already queued or running.\n");
+    }
     else if (c == "uploadnow") { g_rt.req_upload_now = true; rt_kick_uplink(); }
     else if (c == "ota") { g_rt.req_ota_check = true; rt_kick_uplink(); printf("Firmware check requested.\n"); }
     else if (c == "setup") { if (t.size() > 1 && t[1] == "off") net_exit_setup(); else net_enter_setup("console"); }

@@ -6,6 +6,8 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "netcfg.hpp"
+#include "serial_diag.hpp"
 
 struct cJSON;
 
@@ -23,6 +25,13 @@ struct Config {
     std::string wifi_prev_ssid, wifi_prev_pass;
     bool wifi_trial = false;
     std::string ap_pass;
+    // Ethernet addressing: dhcp (default) | static | fallback (DHCP first,
+    // static if no lease within 30 s). WiFi always uses DHCP.
+    IpSettings eth_ip;
+    // Previous Ethernet settings while a cloud-pushed change is on trial
+    // (see net.cpp): reverted if the cloud can't be reached with the new ones.
+    std::string eth_ip_prev;
+    bool eth_ip_trial = false;
 
     // polling / upload
     uint32_t poll_interval_s = 300;
@@ -31,6 +40,12 @@ struct Config {
     std::vector<std::string> commands{"I20100"};
     uint32_t serial_baud = 9600;
     uint32_t serial_timeout_ms = 8000;
+    SerFmt serial_format = SerFmt::F8N1;   // 8N1 | 7E1 | 7O1
+
+    // LAN status page actions (Poll now, Serial scan). Cloud-set: the cloud
+    // defaults it to on for dev/pilot devices and off for stable. Off until
+    // the cloud says otherwise.
+    bool local_actions = false;
 
     bool cloud_configured() const { return !cloud_url.empty() && !device_id.empty() && !token.empty(); }
 };

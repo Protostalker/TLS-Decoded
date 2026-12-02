@@ -685,6 +685,13 @@ class EdgeDevice(Base):
     # One-shot flags returned to the device on its next upload.
     ota_check_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     reboot_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    poll_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    scan_requested_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
+    # Fast check-in while an admin is debugging: until this time the
+    # effective config carries upload_interval_s=10, so actions reach the
+    # device within seconds. Cleared (with a config_version bump, which
+    # reverts the device) on the first upload after it passes.
+    fast_until: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
 
     fw_version: Mapped[str | None] = mapped_column(Text)
     last_seen_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
@@ -718,6 +725,11 @@ class EdgeRawReading(Base):
     decode_ok: Mapped[bool | None] = mapped_column(Boolean)
     decode_error: Mapped[str | None] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
+    # Firmware 0.2.0+: serial diagnostics (bytes sent, line errors, first-byte
+    # time, echo, UART settings) and the classification. For command "scan"
+    # diag_json holds the serial-scan table. NULL for 0.1.0 devices.
+    error_code: Mapped[str | None] = mapped_column(Text)
+    diag_json: Mapped[str | None] = mapped_column(Text)
 
 
 class FirmwareRelease(Base):

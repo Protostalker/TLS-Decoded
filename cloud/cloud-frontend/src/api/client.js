@@ -231,7 +231,11 @@ export const api = {
     rotateDeviceToken: (id) => request(`/admin/devices/${id}/rotate-token`, { method: 'POST' }),
     requestDeviceOta: (id) => request(`/admin/devices/${id}/request-ota-check`, { method: 'POST' }),
     rebootDevice: (id) => request(`/admin/devices/${id}/reboot`, { method: 'POST' }),
-    deviceRaw: (id, limit = 10) => request(`/admin/devices/${id}/raw?limit=${limit}`),
+    deviceRaw: (id, limit = 10, { includeScans = true } = {}) =>
+      request(`/admin/devices/${id}/raw?limit=${limit}${includeScans ? '' : '&include_scans=false'}`),
+    deviceScans: (id) => request(`/admin/devices/${id}/scans`),
+    pollDeviceNow: (id) => request(`/admin/devices/${id}/poll-now`, { method: 'POST' }),
+    serialScanDevice: (id) => request(`/admin/devices/${id}/serial-scan`, { method: 'POST' }),
     redecodeDevice: (id, hours = 24) => request(`/admin/devices/${id}/redecode?since_hours=${hours}`, { method: 'POST' }),
     firmware: () => request('/admin/firmware'),
     updateFirmware: (id, body) => request(`/admin/firmware/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),

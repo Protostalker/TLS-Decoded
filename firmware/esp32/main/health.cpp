@@ -1,5 +1,6 @@
 #include "health.hpp"
 
+#include <cstdio>
 #include "cJSON.h"
 #include "config.hpp"
 #include "esp_app_desc.h"
@@ -10,6 +11,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "net.hpp"
+#include "polldiag.hpp"
+#include "serial_poller.hpp"
 #include "state.hpp"
 #include "store.hpp"
 
@@ -42,6 +45,23 @@ cJSON *health_heartbeat_json() {
     cJSON_AddNumberToObject(h, "buffer_dropped", store_dropped());
     cJSON_AddNumberToObject(h, "buffer_corrupt", store_corrupt());
     cJSON_AddStringToObject(h, "net", net_iface_name());
+    {
+        EthInfo e = net_eth_info();
+        cJSON *eo = cJSON_AddObjectToObject(h, "eth");
+        cJSON_AddStringToObject(eo, "state", e.state.c_str());
+        cJSON_AddBoolToObject(eo, "started", e.started);
+        cJSON_AddStringToObject(eo, "ip_mode", e.mode.c_str());
+        if (!e.ip_source.empty()) cJSON_AddStringToObject(eo, "ip_source", e.ip_source.c_str());
+        if (e.phy_id) { char b[12]; snprintf(b, sizeof b, "0x%08lX", (unsigned long)e.phy_id); cJSON_AddStringToObject(eo, "phy_id", b); }
+        cJSON_AddNumberToObject(eo, "phy_addr", e.phy_addr);
+        cJSON_AddNumberToObject(eo, "start_attempts", e.attempts);
+        cJSON_AddNumberToObject(eo, "restarts", e.restarts);
+        if (e.parks) cJSON_AddNumberToObject(eo, "no_traffic_parks", e.parks);
+        if (e.traffic_restarts) cJSON_AddNumberToObject(eo, "no_traffic_restarts", e.traffic_restarts);
+        if (!e.err.empty()) cJSON_AddStringToObject(eo, "error", e.err.c_str());
+        if (e.trial) cJSON_AddBoolToObject(eo, "ip_trial", true);
+        if (!e.reverted.empty()) cJSON_AddStringToObject(eo, "ip_reverted", e.reverted.c_str());
+    }
     cJSON_AddBoolToObject(h, "eth_link", g_rt.eth_link);
     cJSON_AddStringToObject(h, "ip", rt_ip().c_str());
     if (g_rt.wifi_rssi) cJSON_AddNumberToObject(h, "rssi", g_rt.wifi_rssi);
@@ -55,7 +75,16 @@ cJSON *health_heartbeat_json() {
     cJSON_AddNumberToObject(h, "uploads_fail", g_rt.uploads_fail);
     int64_t s = g_rt.last_serial_ok_us;
     if (s) cJSON_AddNumberToObject(h, "last_serial_ok_age_s", (double)((now - s) / 1000000));
+    int64_t u = g_rt.last_upload_ok_us;
+    if (u) cJSON_AddNumberToObject(h, "last_upload_ok_age_s", (double)((now - u) / 1000000));
     cJSON_AddBoolToObject(h, "setup_mode", g_rt.setup_mode);
+    // serial diagnostics (0.2.0)
+    cJSON_AddStringToObject(h, "uart", uart_desc(serial_baud(), serial_format()).c_str());
+    cJSON_AddItemToObject(h, "uart_errs", pd_uart_errs_json(serial_uart_totals()));
+    const char *ec = pd_last_error_code();
+    if (ec[0]) cJSON_AddStringToObject(h, "last_error_code", ec);
+    cJSON_AddBoolToObject(h, "local_actions", cfg_get().local_actions);
+    if (pd_scan_busy()) cJSON_AddBoolToObject(h, "scan_running", true);
     std::string e = rt_error();
     if (!e.empty()) cJSON_AddStringToObject(h, "last_error", e.c_str());
     return h;

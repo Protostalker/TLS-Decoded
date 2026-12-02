@@ -62,9 +62,21 @@ DEFAULT_CONFIG = {
     "commands": ["I20100"],
     "serial_baud": 9600,
     "serial_timeout_ms": 8000,
+    "serial_format": "8N1",
 }
 SECRET_CONFIG_KEYS = ("wifi_pass",)
-ALLOWED_CONFIG_KEYS = set(DEFAULT_CONFIG) | {"wifi_ssid", "wifi_pass", "net_mode"}
+# Ethernet addressing (firmware 0.2.1+). Only sent when an admin sets them,
+# so a static IP entered on the board's setup hotspot isn't overwritten by a
+# cloud default. A pushed change is on trial on the device: it reverts if it
+# can't reach the cloud with the new settings within 3 minutes of link time.
+IP_CONFIG_KEYS = ("eth_ip_mode", "static_ip", "static_mask", "static_gw", "static_dns")
+ALLOWED_CONFIG_KEYS = set(DEFAULT_CONFIG) | {"wifi_ssid", "wifi_pass", "net_mode", "local_actions"} | set(IP_CONFIG_KEYS)
+SERIAL_FORMATS = ("8N1", "7E1", "7O1")
+SCAN_COMMAND = "scan"            # raw readings holding a serial-scan result (firmware 0.2.0+)
+SCANS_KEPT = 20                  # per device
+MAX_DIAG_JSON = 16000
+FAST_CHECKIN_S = 10              # upload interval while an admin is debugging
+FAST_CHECKIN_FOR = timedelta(minutes=15)
 
 ingest_router = APIRouter()
 admin_router = APIRouter(dependencies=[Depends(require_admin)])
@@ -84,14 +96,35 @@ def _semver(v: str) -> tuple:
     return (int(m.group(1)), int(m.group(2)), int(m.group(3)), "~" if m.group(4) is None else m.group(4))
 
 
-def _config_for(dev: EdgeDevice) -> dict:
+def _fast_active(dev: EdgeDevice, now: Optional[datetime] = None) -> bool:
+    return bool(dev.fast_until and dev.fast_until > (now or _now()))
+
+
+def _config_for(dev: EdgeDevice, include_fast: bool = True) -> dict:
+    """Effective config for a device. local_actions (LAN page Poll now /
+    Serial scan) defaults to on for dev/pilot devices and off for stable,
+    unless an admin set it explicitly. include_fast=False gives the stored
+    config without the temporary fast check-in (what the admin UI edits)."""
     cfg = dict(DEFAULT_CONFIG)
+    cfg["local_actions"] = dev.channel in ("dev", "pilot")
     if dev.config_json:
         try:
             cfg.update(json.loads(dev.config_json))
         except ValueError:
             pass
+    if include_fast and _fast_active(dev):
+        cfg["upload_interval_s"] = min(int(cfg.get("upload_interval_s") or 60), FAST_CHECKIN_S)
     return cfg
+
+
+def _start_fast_checkin(dev: EdgeDevice) -> None:
+    """Shorten the device's upload interval for FAST_CHECKIN_FOR so a queued
+    action reaches it within seconds. The device only takes config with a
+    newer config_version, so bump it when fast mode starts; the expiry bump
+    happens in device_upload. Re-requesting just extends the window."""
+    if not _fast_active(dev):
+        dev.config_version = (dev.config_version or 1) + 1
+    dev.fast_until = _now() + FAST_CHECKIN_FOR
 
 
 def verify_edge_device(
@@ -121,6 +154,9 @@ class DeviceReadingIn(BaseModel):
     raw_b64: Optional[str] = None
     error: Optional[str] = None
     duration_ms: Optional[int] = None
+    # firmware 0.2.0+ (absent from 0.1.0 devices)
+    error_code: Optional[str] = None
+    diag: Optional[dict] = None
 
 
 class DeviceUploadIn(BaseModel):
@@ -149,6 +185,7 @@ def device_upload(
     station = db.query(Station).filter(Station.id == dev.station_id).first() if dev.station_id else None
     acked: list[dict] = []
     any_reading = False
+    scans_added = False
 
     for r in body.readings:
         boot_id = str(r.boot)
@@ -168,12 +205,21 @@ def device_upload(
             except (ValueError, TypeError):
                 raw_text = None
 
+        is_scan = r.cmd == SCAN_COMMAND
         row = EdgeRawReading(
             device_pk=dev.id, station_id=dev.station_id, boot_id=boot_id, seq=r.seq,
             captured_at=captured_at, time_estimated=estimated, command=r.cmd[:16],
-            serial_ok=r.ok and raw_text is not None, serial_error=(r.error or None) and r.error[:500],
+            serial_ok=r.ok and (raw_text is not None or is_scan), serial_error=(r.error or None) and r.error[:500],
             duration_ms=r.duration_ms, raw_text=raw_text, received_at=now,
+            error_code=(r.error_code or None) and r.error_code[:32], diag_json=_diag_json(r.diag),
         )
+
+        if is_scan:
+            # Diagnostic only: never decoded into tanks, never a poll-log entry.
+            db.add(row)
+            acked.append({"boot": r.boot, "seq": r.seq})
+            scans_added = True
+            continue
 
         if station is not None:
             _apply_to_station(db, station, row)
@@ -185,8 +231,13 @@ def device_upload(
         if not row.serial_ok or row.decode_ok is False:
             dev.last_error = (row.serial_error or row.decode_error or "")[:500]
 
-    # Heartbeat / registry
-    dev.fw_version = body.fw_version[:32]
+    # Heartbeat / registry. A firmware change (OTA) bumps config_version so
+    # the new image receives the full effective config, including keys an
+    # older image didn't know (e.g. serial_format, local_actions in 0.2.0).
+    new_fw = body.fw_version[:32]
+    if dev.fw_version and dev.fw_version != new_fw:
+        dev.config_version = (dev.config_version or 1) + 1
+    dev.fw_version = new_fw
     dev.last_seen_at = now
     dev.last_ip = client_ip(request)
     dev.last_heartbeat_json = json.dumps({**body.heartbeat, "boot": body.boot, "uptime_ms": body.uptime_ms})[:8000]
@@ -202,10 +253,23 @@ def device_upload(
     if dev.reboot_requested_at:
         actions.append("reboot")
         dev.reboot_requested_at = None  # one-shot: device reboots after this response
+    if dev.poll_requested_at:
+        actions.append("poll_now")
+        dev.poll_requested_at = None    # one-shot (0.1.0 firmware ignores it)
+    if dev.scan_requested_at:
+        actions.append("serial_scan")
+        dev.scan_requested_at = None    # one-shot
+    if dev.fast_until and not _fast_active(dev, now):
+        # Fast check-in window over: bump so the device takes the normal
+        # upload interval back.
+        dev.fast_until = None
+        dev.config_version = (dev.config_version or 1) + 1
 
     if any_reading and station is not None:
         station.last_sync_at = now
     db.commit()
+    if scans_added:
+        _prune_scans(db, dev.id)
     _maybe_prune(db)
 
     resp = {
@@ -217,6 +281,33 @@ def device_upload(
     if body.config_version is None or body.config_version < dev.config_version:
         resp["config"] = _config_for(dev)
     return resp
+
+
+def _diag_json(diag: Optional[dict]) -> Optional[str]:
+    if not diag:
+        return None
+    try:
+        s = json.dumps(diag)
+    except (TypeError, ValueError):
+        return None
+    if len(s) > MAX_DIAG_JSON:
+        return json.dumps({"truncated": True, "size": len(s)})
+    return s
+
+
+def _prune_scans(db: Session, device_pk: int) -> None:
+    """Keep the newest SCANS_KEPT scan results per device."""
+    try:
+        db.execute(text(
+            """
+            DELETE FROM edge_raw_readings WHERE device_pk = :d AND command = :c AND id NOT IN (
+                SELECT id FROM edge_raw_readings WHERE device_pk = :d AND command = :c ORDER BY id DESC LIMIT :n)
+            """
+        ), {"d": device_pk, "c": SCAN_COMMAND, "n": SCANS_KEPT})
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Pruning scan results failed")
 
 
 def _capture_time(r: DeviceReadingIn, body: DeviceUploadIn, now: datetime) -> tuple[datetime, bool]:
@@ -439,7 +530,7 @@ class DeviceUpdate(BaseModel):
 
 
 def _device_out(db: Session, d: EdgeDevice) -> dict:
-    cfg = _config_for(d)
+    cfg = _config_for(d, include_fast=False)
     for k in SECRET_CONFIG_KEYS:
         if cfg.get(k):
             cfg[k] = "********"
@@ -462,6 +553,9 @@ def _device_out(db: Session, d: EdgeDevice) -> dict:
         "heartbeat": hb, "config": cfg, "config_version": d.config_version,
         "device_config_version": d.device_config_version,
         "ota_check_pending": bool(d.ota_check_requested_at),
+        "poll_pending": bool(d.poll_requested_at),
+        "scan_pending": bool(d.scan_requested_at),
+        "fast_until": d.fast_until if _fast_active(d) else None,
         "created_at": d.created_at,
     }
 
@@ -508,7 +602,11 @@ def update_device(pk: int, body: DeviceUpdate, db: Session = Depends(get_db)):
             raise HTTPException(status_code=404, detail="Station not found")
         d.station_id = body.station_id
     if body.channel is not None:
-        d.channel = _check_channel(body.channel)
+        new_channel = _check_channel(body.channel)
+        if new_channel != d.channel:
+            d.channel = new_channel
+            # local_actions' default depends on the channel
+            d.config_version = (d.config_version or 1) + 1
     if body.active is not None:
         d.active = body.active
     if body.config is not None:
@@ -524,6 +622,7 @@ def update_device(pk: int, body: DeviceUpdate, db: Session = Depends(get_db)):
                 continue  # unchanged redacted value echoed back from the UI
             else:
                 cur[k] = v
+        _validate_ip_config(cur)   # on the merged result: a patch may change one field
         d.config_json = json.dumps(cur)
         d.config_version = (d.config_version or 1) + 1
     db.commit()
@@ -550,6 +649,44 @@ def _validate_config(cfg: dict) -> None:
                                 "(read-only 'I' reports only, never 'S' setup commands)")
     if cfg.get("net_mode") is not None and cfg["net_mode"] not in ("auto", "eth", "wifi"):
         raise HTTPException(status_code=400, detail="net_mode must be auto, eth or wifi")
+    if cfg.get("serial_format") is not None and cfg["serial_format"] not in SERIAL_FORMATS:
+        raise HTTPException(status_code=400, detail="serial_format must be 8N1, 7E1 or 7O1")
+    if cfg.get("local_actions") is not None and not isinstance(cfg["local_actions"], bool):
+        raise HTTPException(status_code=400, detail="local_actions must be true or false")
+
+
+def _validate_ip_config(cfg: dict) -> None:
+    """Same rules as the firmware (netcfg.cpp), so a bad value is refused
+    here rather than silently ignored on the device."""
+    import ipaddress
+    mode = cfg.get("eth_ip_mode")
+    if mode is not None and mode not in ("dhcp", "static", "fallback"):
+        raise HTTPException(status_code=400, detail="eth_ip_mode must be dhcp, static or fallback")
+    for k in ("static_ip", "static_gw", "static_dns"):
+        v = cfg.get(k)
+        if v not in (None, ""):
+            try:
+                ipaddress.IPv4Address(v)
+            except ValueError:
+                raise HTTPException(status_code=400, detail=f"{k} must be an IPv4 address like 192.168.0.69")
+    m = cfg.get("static_mask")
+    if m not in (None, ""):
+        try:
+            ipaddress.IPv4Network(f"0.0.0.0/{str(m).lstrip('/')}")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="static_mask must be like 255.255.255.0 or 24")
+    if mode in ("static", "fallback"):
+        missing = [k for k in ("static_ip", "static_mask", "static_gw") if not cfg.get(k)]
+        if missing:
+            raise HTTPException(status_code=400, detail=f"{mode} needs {', '.join(missing)}")
+        net = ipaddress.IPv4Network(f"{cfg['static_ip']}/{str(cfg['static_mask']).lstrip('/')}", strict=False)
+        ip, gw = ipaddress.IPv4Address(cfg["static_ip"]), ipaddress.IPv4Address(cfg["static_gw"])
+        if net.prefixlen > 30:
+            raise HTTPException(status_code=400, detail="static_mask leaves no room for a gateway (/30 at most)")
+        if ip in (net.network_address, net.broadcast_address):
+            raise HTTPException(status_code=400, detail="static_ip is the network or broadcast address")
+        if gw not in net or gw == ip:
+            raise HTTPException(status_code=400, detail="static_gw must be another address in static_ip's subnet")
 
 
 @admin_router.post("/admin/devices/{pk}/rotate-token")
@@ -583,15 +720,71 @@ def request_device_reboot(pk: int, db: Session = Depends(get_db)):
     return _device_out(db, d)
 
 
-@admin_router.get("/admin/devices/{pk}/raw")
-def recent_raw(pk: int, limit: int = 20, db: Session = Depends(get_db)):
-    rows = (db.query(EdgeRawReading).filter(EdgeRawReading.device_pk == pk)
-            .order_by(EdgeRawReading.id.desc()).limit(min(max(limit, 1), 200)).all())
-    return [{
+@admin_router.post("/admin/devices/{pk}/poll-now")
+def request_device_poll_now(pk: int, db: Session = Depends(get_db)):
+    """Queue a one-shot poll_now for the device's next upload and turn on
+    fast check-in, so the result is back in well under a minute. Needs
+    firmware 0.2.0+ (older devices ignore the action)."""
+    d = db.query(EdgeDevice).filter(EdgeDevice.id == pk).first()
+    if not d:
+        raise HTTPException(status_code=404, detail="Device not found")
+    d.poll_requested_at = _now()
+    _start_fast_checkin(d)
+    db.commit()
+    return _device_out(db, d)
+
+
+@admin_router.post("/admin/devices/{pk}/serial-scan")
+def request_device_serial_scan(pk: int, db: Session = Depends(get_db)):
+    """Queue a serial scan (first configured command at every baud x format,
+    1-3 minutes on the device). The result arrives as a raw reading with
+    command "scan". The device never changes settings on its own: apply the
+    best combination with PATCH config (serial_baud / serial_format)."""
+    d = db.query(EdgeDevice).filter(EdgeDevice.id == pk).first()
+    if not d:
+        raise HTTPException(status_code=404, detail="Device not found")
+    d.scan_requested_at = _now()
+    _start_fast_checkin(d)
+    db.commit()
+    return _device_out(db, d)
+
+
+def _raw_out(r: EdgeRawReading, with_text: bool = True) -> dict:
+    diag = None
+    if r.diag_json:
+        try:
+            diag = json.loads(r.diag_json)
+        except ValueError:
+            diag = None
+    out = {
         "id": r.id, "captured_at": r.captured_at, "time_estimated": r.time_estimated, "command": r.command,
         "serial_ok": r.serial_ok, "serial_error": r.serial_error, "decode_ok": r.decode_ok,
-        "decode_error": r.decode_error, "duration_ms": r.duration_ms, "raw_text": r.raw_text,
-    } for r in rows]
+        "decode_error": r.decode_error, "duration_ms": r.duration_ms, "received_at": r.received_at,
+        "error_code": r.error_code, "diag": diag,
+    }
+    if with_text:
+        out["raw_text"] = r.raw_text
+    return out
+
+
+@admin_router.get("/admin/devices/{pk}/raw")
+def recent_raw(pk: int, limit: int = 20, include_scans: bool = True, after_id: Optional[int] = None,
+               db: Session = Depends(get_db)):
+    q = db.query(EdgeRawReading).filter(EdgeRawReading.device_pk == pk)
+    if not include_scans:
+        q = q.filter(EdgeRawReading.command != SCAN_COMMAND)
+    if after_id is not None:
+        q = q.filter(EdgeRawReading.id > after_id)
+    rows = q.order_by(EdgeRawReading.id.desc()).limit(min(max(limit, 1), 200)).all()
+    return [_raw_out(r) for r in rows]
+
+
+@admin_router.get("/admin/devices/{pk}/scans")
+def recent_scans(pk: int, db: Session = Depends(get_db)):
+    rows = (db.query(EdgeRawReading)
+            .filter(EdgeRawReading.device_pk == pk, EdgeRawReading.command == SCAN_COMMAND)
+            .order_by(EdgeRawReading.id.desc()).limit(SCANS_KEPT).all())
+    return [_raw_out(r) for r in rows]
 
 
 @admin_router.post("/admin/devices/{pk}/redecode")
@@ -611,6 +804,7 @@ def redecode(pk: int, since_hours: int = 24, db: Session = Depends(get_db)):
         EdgeRawReading.received_at >= _now() - timedelta(hours=since_hours),
         EdgeRawReading.serial_ok.is_(True),
         EdgeRawReading.decode_ok.isnot(True),
+        EdgeRawReading.command != SCAN_COMMAND,
     ).order_by(EdgeRawReading.captured_at).all()
     for r in rows:
         r.station_id = d.station_id
