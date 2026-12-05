@@ -1,0 +1,179 @@
+# TLS-Decoded station stack (free, AGPL-3.0): db, api, poller, frontend, sync.
+#
+# One command brings up whatever's enabled:
+#   docker compose up -d --build
+#
+# ── Recommended: let install.sh drive this ──────────────────────────────────
+# `./install.sh` asks what kind of deployment this box is and writes the
+# right COMPOSE_PROFILES value into .env for you. Re-runnable any time.
+#
+# ── Manual / no installer ────────────────────────────────────────────────────
+# Set COMPOSE_PROFILES in .env:
+#
+#   station-core   db, api, poller, sync   — the station's own data pipeline
+#   station-ui     frontend                 — the station's local dashboard
+#
+#   Local station            → COMPOSE_PROFILES=station-core,station-ui
+#   Poll-sync (no local UI)  → COMPOSE_PROFILES=station-core
+#
+# The optional cloud hub (multi-station portal) is the licensed HTS Cloud
+# Utility, a separate private repo with its own compose file. install.sh's
+# Cloud server / Complete modes use it if a checkout is present. A station
+# never needs it: `sync` stays idle until cloud sync is configured.
+#
+# Software updates (git pull + rebuild) run as a host-level agent, not a
+# compose service — see updater/README.md.
+#
+# No service runs without a profile, so an empty COMPOSE_PROFILES starts
+# nothing rather than silently defaulting to "all."
+
+services:
+  # ════════════════════════════════════════════════════════════════════════
+  # STATION services — profile "station-core" (db/api/poller/sync) +
+  # "station-ui" (frontend) kept separate so a poll-sync deployment can run
+  # the data pipeline without exposing a local dashboard.
+  # ════════════════════════════════════════════════════════════════════════
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["station-core", "station-ui"]
+    environment:
+      POSTGRES_DB: tls_decoded
+      POSTGRES_USER: tls
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tls_local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Loopback-only by default (see cloud-db below). DB_BIND=0.0.0.0 to open it to the LAN.
+      - "${DB_BIND:-127.0.0.1}:${DB_PORT:-5432}:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tls -d tls_decoded"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # One-shot settle delay. pg_isready goes green a moment before Postgres is
+  # truly comfortable on low-end hardware, so after the db reports healthy
+  # this waits DB_SETTLE_SECONDS (default 15) and exits 0. api/poller/sync
+  # all wait for it to finish before starting. Shows as "Exited (0)" in
+  # `docker ps -a` afterward; that is normal and expected.
+  db-settle:
+    image: postgres:16-alpine
+    profiles: ["station-core", "station-ui"]
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["sh", "-c", "echo 'db healthy, settling for ${DB_SETTLE_SECONDS:-15}s'; sleep ${DB_SETTLE_SECONDS:-15}; echo done"]
+    restart: "no"
+
+  api:
+    build: ./api
+    profiles: ["station-core", "station-ui"]
+    depends_on:
+      db:
+        condition: service_healthy
+      db-settle:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://tls:${DB_PASSWORD:-tls_local}@db:5432/tls_decoded
+      # Applied automatically to new price entries when a tax rate isn't
+      # given explicitly — see "Commander price sync" in .env.example.
+      DEFAULT_TAX_RATE_PERCENT: ${DEFAULT_TAX_RATE_PERCENT:-}
+      # Flat $/gal margin adjustment (e.g. a per-gallon regulatory/storage
+      # fee), applied automatically like the tax rate above. Positive
+      # reduces margin, negative increases it. See .env.example.
+      DEFAULT_ADDITIONAL_FEE_PER_GALLON: ${DEFAULT_ADDITIONAL_FEE_PER_GALLON:-}
+      # Fallback default only (read by /settings if the poller hasn't seeded
+      # it yet) — the poller's own copy below is what the circuit breaker
+      # actually runs on.
+      COMMANDER_FAILURE_THRESHOLD: ${COMMANDER_FAILURE_THRESHOLD:-5}
+    volumes:
+      - ./config:/app/config:ro
+    ports:
+      - "${API_PORT:-8000}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  poller:
+    build: ./poller
+    profiles: ["station-core", "station-ui"]
+    depends_on:
+      db:
+        condition: service_healthy
+      db-settle:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://tls:${DB_PASSWORD:-tls_local}@db:5432/tls_decoded
+      API_URL: http://api:8000
+      # Override TLS host/port at runtime without editing the YAML:
+      # TLS_HOST: 192.168.0.250
+      # TLS_PORT: 5000
+      # Commander price sync (optional — see .env.example). Blank
+      # COMMANDER_READER_URL disables this entirely, no-op either way.
+      COMMANDER_READER_URL: ${COMMANDER_READER_URL:-}
+      COMMANDER_PRICE_TIER: ${COMMANDER_PRICE_TIER:-cash}
+      COMMANDER_PRICE_SYNC_INTERVAL_MINUTES: ${COMMANDER_PRICE_SYNC_INTERVAL_MINUTES:-60}
+      COMMANDER_HEARTBEAT_INTERVAL_MINUTES: ${COMMANDER_HEARTBEAT_INTERVAL_MINUTES:-5}
+      # Circuit breaker — auto-disables Commander sync after this many
+      # consecutive failed checks, so a stale commander-reader credential
+      # can't silently burn through the Commander unit's own login-attempt
+      # lockout. See .env.example / Settings -> Commander price sync.
+      COMMANDER_FAILURE_THRESHOLD: ${COMMANDER_FAILURE_THRESHOLD:-5}
+      DEFAULT_TAX_RATE_PERCENT: ${DEFAULT_TAX_RATE_PERCENT:-}
+      DEFAULT_ADDITIONAL_FEE_PER_GALLON: ${DEFAULT_ADDITIONAL_FEE_PER_GALLON:-}
+    volumes:
+      - ./config:/app/config:ro
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      target: production
+    profiles: ["station-ui"]
+    ports:
+      - "${FRONTEND_PORT:-5005}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # Pushes this station's data to the cloud hub on a timer (default 30 min —
+  # see README.md, Cloud (multi-station)). Own container so a hung outbound push
+  # can't affect on-site polling, same reasoning as api/poller being separate.
+  # Only ever dials out; the station works fully standalone with this
+  # container stopped or removed. Idle (and harmless) until it's configured
+  # either way: the three STATION_*/CLOUD_INGEST_URL vars below (set once,
+  # before first `up`), OR directly from the local dashboard's Settings ->
+  # Cloud sync panel at any time after — both write to the same live-editable
+  # settings table, so the dashboard path needs no restart.
+  # In "station-ui" profile too (not just station-core) so a full local
+  # install always gets it — it's harmless idle weight either way.
+  sync:
+    build: ./sync
+    profiles: ["station-core", "station-ui"]
+    # Waits on api (not just db) so the api has created the tables before
+    # sync tries to ALTER them; avoids the "relation tanks does not exist"
+    # crash-loop on first boot.
+    depends_on:
+      db:
+        condition: service_healthy
+      db-settle:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://tls:${DB_PASSWORD:-tls_local}@db:5432/tls_decoded
+      CLOUD_INGEST_URL: ${CLOUD_INGEST_URL:-}
+      STATION_DEVICE_ID: ${STATION_DEVICE_ID:-}
+      STATION_DEVICE_SECRET: ${STATION_DEVICE_SECRET:-}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-30}
+    restart: unless-stopped
+
+volumes:
+  pgdata:

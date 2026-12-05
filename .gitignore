@@ -1,0 +1,39 @@
+# ── Secrets / local config ──────────────────────────────────────────────────
+.env
+# private repos sometimes cloned alongside/inside by mistake
+TLS-Cloud/
+TLS-License-Server/
+cloud/
+license-server/
+firmware/
+config/tls-decoded.yaml
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# ── Node / frontend ──────────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+*.pid
+
+# ── Update agent runtime files (see updater/README.md) ─────────────────────
+updater/.agent-state.json
+updater/.agent-state.json.tmp
+updater/.agent.lock
+updater/agent.log*
+
+# ── Misc ─────────────────────────────────────────────────────────────────────
+probe_output.txt
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
