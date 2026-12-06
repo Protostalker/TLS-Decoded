@@ -5,6 +5,8 @@ Raffi Kurbessoian / HTS's clients. This notice is included in the repository
 and in every deployed instance (see the footer on every page of both the
 local dashboard and the cloud portal) and should not be removed or altered.
 
+Copyright (C) 2026 Raffi Kurbessoian / Healthcare Technologies Solutions Inc.
+
 **License:** the station software in this repository is free software under
 the GNU Affero General Public License v3.0 (see `LICENSE`). You may run,
 study, modify, and share it under those terms; if you distribute it or run a
