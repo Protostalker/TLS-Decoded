@@ -13,6 +13,7 @@ import AllPricingPanel from './AllPricingPanel.jsx'
 import TotalStatsPanel from './TotalStatsPanel.jsx'
 import ExportPanel from './ExportPanel.jsx'
 import SettingsPanel from './SettingsPanel.jsx'
+import AlarmPanel from './AlarmPanel.jsx'
 import BulkPricingPage from './BulkPricingPage.jsx'
 import Footer from './Footer.jsx'
 import BrandLogo from './BrandLogo.jsx'
@@ -191,6 +192,12 @@ export default function Dashboard() {
 
         {data && !showBulk && (
           <>
+            {/* Console alarms (Sudden Loss etc.) — polled by the alarm
+                watch, every 5 min overnight by default. */}
+            <div style={{ marginBottom: 20 }}>
+              <AlarmPanel />
+            </div>
+
             {isMobile ? (
               <>
                 {/* Mobile: tappable 2x2 grid of tank squares, no inline forecast */}

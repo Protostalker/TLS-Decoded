@@ -309,6 +309,39 @@ works fully today regardless of that outcome.
 
 ---
 
+## Alarm watch (Sudden Loss and other console alarms)
+
+The poller reads the console's own alarm history and records every alarm and
+warning it reports, once:
+
+- `i20600` in-tank alarm history (Sudden Loss, overfill, delivery needed, ...)
+- `i11100` priority alarm history (every category: tanks, sensors, dispenser
+  interface, ISD; occurred and cleared)
+- `i11200` non-priority history (warnings). A console that doesn't support a
+  report answers `9999FF1B`; that report is then skipped.
+
+**Schedule:** every 5 minutes from 18:00 to 06:00 station time, every 60
+minutes otherwise. All of it (window, intervals, time zone, on/off) is
+editable from the dashboard's Alarms panel -> Watch settings, live.
+
+**No repeat alarms:** each event is stored under a key made of the console's
+own fields and timestamp, so an alarm that stays in the console's history is
+recorded once, no matter how many times it's polled. The first read on a new
+install records the console's existing history silently as "console
+history"; only alarms that happen after that (or within 15 minutes before
+it) count as new.
+
+**Cloud:** new alarms are pushed to the cloud within ~15 seconds (they don't
+wait for the normal sync interval). The cloud notifies the station's users.
+
+**Sudden Loss** (tank alarm type 06) is raised by the console itself when
+product drops while the pumps aren't running. It only works if the console
+has a Sudden Loss Limit programmed in its in-tank setup.
+
+**Testing without hardware:** on a mock stack (`network.mock: true`),
+`python3 tools/make_alarm_reply.py` writes a fake Sudden Loss reply to
+`config/mock_alarms/i20600.txt`; `--clear` removes it.
+
 ## API reference
 
 All endpoints are under `/api`. Full interactive docs at `/docs`.

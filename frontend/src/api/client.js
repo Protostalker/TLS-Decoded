@@ -89,9 +89,21 @@ export const api = {
     body: JSON.stringify(patch),
   }),
 
-  alarms: () => request('/alarms'),
+  alarms: (includeBaseline = true, limit = 100) =>
+    request(`/alarms?include_baseline=${includeBaseline}&limit=${limit}`),
 
-  alarmHistory: () => request('/alarms/history'),
+  ackAlarm: (id) => request(`/alarms/${id}/ack`, { method: 'POST' }),
+
+  ackAllAlarms: () => request('/alarms/ack-all', { method: 'POST' }),
+
+  alarmStatus: () => request('/alarms/status'),
+
+  updateAlarmSettings: (patch) => request('/alarms/settings', {
+    method: 'PUT',
+    body: JSON.stringify(patch),
+  }),
+
+  alarmPollNow: () => request('/alarms/poll-now', { method: 'POST' }),
 
   settings: () => request('/settings'),
 
