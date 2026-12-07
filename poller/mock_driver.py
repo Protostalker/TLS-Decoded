@@ -7,6 +7,7 @@ Set network.mock = true in tls-decoded.yaml to use this instead of live hardware
 """
 
 import logging
+import os
 import random
 import time
 from datetime import datetime
@@ -14,6 +15,9 @@ from typing import Optional
 
 from config import AppConfig
 from models import TankReading
+from sample_replies import REPLIES, UNSUPPORTED
+
+MOCK_ALARM_DIR = os.environ.get("MOCK_ALARM_DIR", "/app/config/mock_alarms")
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +60,17 @@ class MockDriver:
             ))
 
         return readings
+
+    def query(self, code: str) -> str:
+        """Alarm reports for alarm_watch.py. Returns a file from
+        config/mock_alarms/<code>.txt when one exists (see
+        tools/make_alarm_reply.py to create a fake Sudden Loss), otherwise
+        the real replies captured from the Gardena console."""
+        override = os.path.join(MOCK_ALARM_DIR, f"{code}.txt")
+        if os.path.isfile(override):
+            with open(override, encoding="ascii", errors="replace") as f:
+                return f.read()
+        return REPLIES.get(code, UNSUPPORTED)
 
     def close(self) -> None:
         pass

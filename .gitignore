@@ -37,3 +37,6 @@ Thumbs.db
 *.log
 .idea/
 .vscode/
+
+# Fake alarm replies for the mock driver (tools/make_alarm_reply.py)
+config/mock_alarms/

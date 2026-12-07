@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
 from models import Reading, Tank
-from routers import bulk_pricing, deliveries, export, health, insights, pricing, readings, settings, tanks
+from routers import alarms, bulk_pricing, deliveries, export, health, insights, pricing, readings, settings, tanks
 from schemas import DashboardOut, PredictionOut, ReadingOut, TankOut
 from routers.readings import _calc_rate
 
@@ -52,10 +52,12 @@ def startup_event():
     with engine.begin() as conn:
         for m in migrations:
             conn.execute(text(m))
+    alarms.ensure_alarm_table()
 
 
 # ── Routers ───────────────────────────────────────────────────────────────────
 app.include_router(health.router, prefix="/api")
+app.include_router(alarms.router, prefix="/api")
 app.include_router(tanks.router, prefix="/api")
 app.include_router(readings.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
