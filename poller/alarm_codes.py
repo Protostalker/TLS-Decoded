@@ -50,8 +50,16 @@ SENSOR_CATEGORIES = {
     5: "Piping sump",
 }
 
+SYSTEM = 1
 TANK = 2
 SUDDEN_LOSS = 6
+
+# NN for category 01 (system). Confirmed against the Gardena console's own
+# alarm history screen, Dec 9 2026.
+SYSTEM_TYPES = {
+    1: "Printer out of paper",
+    2: "Printer error",
+}
 
 # NN for category 02 (tank)
 TANK_TYPES = {
@@ -92,12 +100,31 @@ SENSOR_TYPES = {
 }
 _SENSOR_CATS = {3, 4, 7, 8, 12, 13}
 
+# ISD (in-station diagnostics, CARB vapor recovery). Names confirmed against
+# a live console screen at Gardena (Dec 9 2026); other ISD codes still get
+# the generic "ISD site alarm type NN" label until we see them named.
+ISD_SITE = 30
+ISD_HOSE = 31
+ISD_SITE_TYPES = {
+    2: "ISD gross pressure warning",
+    4: "ISD degradation pressure warning",
+}
+ISD_HOSE_TYPES = {
+    3: "ISD degradation collection warning",
+}
+
 
 def type_label(category: int, alarm_type: int) -> str:
     if category == TANK and alarm_type in TANK_TYPES:
         return TANK_TYPES[alarm_type]
+    if category == SYSTEM and alarm_type in SYSTEM_TYPES:
+        return SYSTEM_TYPES[alarm_type]
     if category in _SENSOR_CATS and alarm_type in SENSOR_TYPES:
         return SENSOR_TYPES[alarm_type]
+    if category == ISD_SITE and alarm_type in ISD_SITE_TYPES:
+        return ISD_SITE_TYPES[alarm_type]
+    if category == ISD_HOSE and alarm_type in ISD_HOSE_TYPES:
+        return ISD_HOSE_TYPES[alarm_type]
     return f"{CATEGORIES.get(category, f'Category {category:02d}')} alarm type {alarm_type:02d}"
 
 
@@ -110,6 +137,8 @@ def event_label(category: int, sensor_category: int, alarm_type: int, number: in
     if category in _SENSOR_CATS:
         where = SENSOR_CATEGORIES.get(sensor_category, "")
         return f"{base} - {where + ' ' if where else ''}sensor {number}".replace("  ", " ")
+    if category == SYSTEM:
+        return base
     cat = CATEGORIES.get(category, f"Category {category:02d}")
     return f"{base} - {cat} {number}" if number else base
 
@@ -118,4 +147,7 @@ def catalog() -> list[dict]:
     """Every alarm type we can name, for settings pickers."""
     out = [{"category": TANK, "alarm_type": t, "label": n} for t, n in TANK_TYPES.items()]
     out += [{"category": 3, "alarm_type": t, "label": f"Liquid sensor: {n}"} for t, n in SENSOR_TYPES.items()]
+    out += [{"category": SYSTEM, "alarm_type": t, "label": n} for t, n in SYSTEM_TYPES.items()]
+    out += [{"category": ISD_SITE, "alarm_type": t, "label": n} for t, n in ISD_SITE_TYPES.items()]
+    out += [{"category": ISD_HOSE, "alarm_type": t, "label": n} for t, n in ISD_HOSE_TYPES.items()]
     return out

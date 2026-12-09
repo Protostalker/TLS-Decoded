@@ -90,7 +90,7 @@ def rows(eng, where="TRUE"):
 
 def test_first_run_is_silent_baseline_then_nothing_repeats(engine):
     w = AlarmWatch(engine)
-    drv = FakeDriver(REPLIES)  # i20600 + i11100; i11200 -> unsupported
+    drv = FakeDriver({k: v for k, v in REPLIES.items() if k != "i11200"})  # i11200 -> unsupported
     now = datetime(2026, 12, 8, 3, 0, tzinfo=timezone.utc)
     w.run(drv, settings_of(engine), now)
     all_rows = rows(engine)
