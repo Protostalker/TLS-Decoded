@@ -21,11 +21,49 @@ def get_readings(
     from_: Optional[datetime] = Query(None, alias="from"),
     to: Optional[datetime] = Query(None),
     limit: int = Query(500, le=5000),
+    points: Optional[int] = Query(None, ge=10, le=5000),
     db: Session = Depends(get_db),
 ):
+    """Readings for a tank, newest first.
+
+    Without `points`, returns the newest `limit` rows in the window (the
+    readings table uses this). With `points` and `from`, the window is split
+    into that many equal time buckets and the last reading in each bucket is
+    returned, so a 7- or 30-day chart covers the whole window instead of only
+    the newest `limit` rows (500 rows is only ~5 days at a 15-minute poll).
+    """
     tank = db.query(Tank).filter(Tank.id == tank_id).first()
     if not tank:
         raise HTTPException(status_code=404, detail="Tank not found")
+
+    if points and from_:
+        end = to or datetime.now(tz=timezone.utc)
+        start = from_ if from_.tzinfo else from_.replace(tzinfo=timezone.utc)
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=timezone.utc)
+        bucket_s = max((end - start).total_seconds() / points, 1.0)
+        ids = [row[0] for row in db.execute(
+            text(
+                """
+                SELECT DISTINCT ON (FLOOR(EXTRACT(EPOCH FROM (polled_at - :start)) / :bucket))
+                       id
+                FROM readings
+                WHERE tank_id = :tid AND polled_at >= :start AND polled_at <= :end
+                ORDER BY FLOOR(EXTRACT(EPOCH FROM (polled_at - :start)) / :bucket),
+                         polled_at DESC
+                """
+            ),
+            {"tid": tank_id, "start": start, "end": end, "bucket": bucket_s},
+        ).fetchall()]
+        if not ids:
+            return []
+        rows = (
+            db.query(Reading)
+            .filter(Reading.id.in_(ids))
+            .order_by(Reading.polled_at.desc())
+            .all()
+        )
+        return [ReadingOut.model_validate(r) for r in rows]
 
     q = db.query(Reading).filter(Reading.tank_id == tank_id)
     if from_:

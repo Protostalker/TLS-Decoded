@@ -23,11 +23,12 @@ export const api = {
 
   tank: (id) => request(`/tanks/${id}`),
 
-  readings: (tankId, { from, to, limit = 500 } = {}) => {
+  readings: (tankId, { from, to, limit = 500, points } = {}) => {
     const params = new URLSearchParams()
     if (from) params.set('from', from.toISOString())
     if (to) params.set('to', to.toISOString())
     params.set('limit', String(limit))
+    if (points) params.set('points', String(points))
     return request(`/tanks/${tankId}/readings?${params}`)
   },
 

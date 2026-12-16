@@ -44,7 +44,8 @@ export default function FuelChart({ tank }) {
     setLoading(true); setError(null)
     try {
       const from = subHours(new Date(), range.hours)
-      const rows = await api.readings(tank.id, { from, limit: 500 })
+      // points: spread up to 500 readings evenly over the whole range (newest-500 only covered ~5 days)
+      const rows = await api.readings(tank.id, { from, points: 500 })
       const sorted = [...rows].sort((a, b) => new Date(a.polled_at) - new Date(b.polled_at))
       setData(sorted.map(r => ({
         time: format(new Date(r.polled_at), 'MMM d HH:mm'),
