@@ -118,7 +118,8 @@ def ensure_sync_schema(engine: sqlalchemy.Engine) -> None:
             )
             """
         ))
-        for table in ("readings", "poll_log", "tanks", "delivery_events", "fuel_prices"):
+        conn.execute(text(ALARM_EVENTS_DDL))
+        for table in ("readings", "poll_log", "tanks", "delivery_events", "fuel_prices", "alarm_events"):
             conn.execute(
                 text("INSERT INTO sync_checkpoint (table_name) VALUES (:t) ON CONFLICT DO NOTHING"),
                 {"t": table},
@@ -282,7 +283,99 @@ def advance_checkpoint_by_updated(engine: sqlalchemy.Engine, table: str, last_up
         )
 
 
+# Kept identical to poller/alarm_watch.py's ALARM_EVENTS_DDL (either service
+# can create the table, whichever container starts first).
+ALARM_EVENTS_DDL = """
+CREATE TABLE IF NOT EXISTS alarm_events (
+    id BIGSERIAL PRIMARY KEY,
+    event_key TEXT NOT NULL UNIQUE,
+    source_cmd TEXT NOT NULL,
+    category INTEGER NOT NULL,
+    sensor_category INTEGER NOT NULL DEFAULT 0,
+    alarm_type INTEGER NOT NULL,
+    number INTEGER NOT NULL DEFAULT 0,
+    state TEXT NOT NULL,
+    console_ts TEXT NOT NULL,
+    occurred_at TIMESTAMPTZ,
+    label TEXT,
+    is_baseline BOOLEAN NOT NULL DEFAULT FALSE,
+    detected_at TIMESTAMPTZ NOT NULL,
+    detected_console_ts TEXT,
+    acknowledged_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_alarm_events_occurred ON alarm_events (occurred_at DESC);
+"""
+
+
 # ── Fetch batches from the local DB ──────────────────────────────────────────
+
+def fetch_alarm_events(engine: sqlalchemy.Engine, since_id: int, limit: int) -> list[dict]:
+    sql = text(
+        """
+        SELECT id, event_key, source_cmd, category, sensor_category, alarm_type, number,
+               state, console_ts, occurred_at, label, is_baseline, detected_at, detected_console_ts
+        FROM alarm_events WHERE id > :since ORDER BY id ASC LIMIT :limit
+        """
+    )
+    with engine.connect() as conn:
+        rows = conn.execute(sql, {"since": since_id, "limit": limit}).mappings().all()
+    return [
+        {
+            "local_id": r["id"], "event_key": r["event_key"], "source_cmd": r["source_cmd"],
+            "category": r["category"], "sensor_category": r["sensor_category"],
+            "alarm_type": r["alarm_type"], "number": r["number"], "state": r["state"],
+            "console_ts": r["console_ts"],
+            "occurred_at": r["occurred_at"].isoformat() if r["occurred_at"] else None,
+            "label": r["label"], "is_baseline": r["is_baseline"],
+            "detected_at": r["detected_at"].isoformat(),
+            "detected_console_ts": r["detected_console_ts"],
+        }
+        for r in rows
+    ]
+
+
+def alarm_events_pending(engine: sqlalchemy.Engine) -> bool:
+    """Cheap check run every tick: is there an alarm the cloud hasn't seen?"""
+    cp = get_checkpoint(engine, "alarm_events")
+    with engine.connect() as conn:
+        return conn.execute(
+            text("SELECT EXISTS (SELECT 1 FROM alarm_events WHERE id > :since)"), {"since": cp["last_id"]}
+        ).scalar()
+
+
+_warned_old_cloud = False
+
+
+def push_alarm_events(engine: sqlalchemy.Engine, client: httpx.Client, cloud_url: str, headers: dict, batch_size: int) -> bool:
+    """Push every unsent alarm event. Returns False on failure.
+
+    Only advances the checkpoint when the cloud's reply confirms it stored
+    them (received.alarm_events present). A cloud that predates alarm
+    support silently ignores the field, and advancing then would lose the
+    alarms for good; instead they wait here until the cloud is upgraded."""
+    global _warned_old_cloud
+    for _ in range(20):
+        cp = get_checkpoint(engine, "alarm_events")
+        rows = fetch_alarm_events(engine, cp["last_id"], batch_size)
+        if not rows:
+            return True
+        result = push_with_retry(client, cloud_url, headers, {"alarm_events": rows}, max_attempts=2)
+        if result is None:
+            return False
+        if "alarm_events" not in (result.get("received") or {}):
+            if not _warned_old_cloud:
+                logger.warning(
+                    "Cloud didn't acknowledge alarm_events (cloud not upgraded yet?). "
+                    "Holding %d+ alarm event(s) locally until it does.", len(rows),
+                )
+                _warned_old_cloud = True
+            return False
+        _warned_old_cloud = False
+        advance_checkpoint_by_id(engine, "alarm_events", rows[-1]["local_id"])
+        logger.info("Synced %d alarm_events (up to local id %d)", len(rows), rows[-1]["local_id"])
+        if len(rows) < batch_size:
+            return True
+    return True
 
 def fetch_readings(engine: sqlalchemy.Engine, since_id: int, limit: int) -> list[dict]:
     sql = text(
@@ -651,6 +744,13 @@ def run_sync_cycle(engine: sqlalchemy.Engine, client: httpx.Client, cloud_url: s
             if len(rows) < batch_size:
                 break
 
+    try:
+        if not push_alarm_events(engine, client, cloud_url, headers, batch_size):
+            any_failure = True
+    except Exception:
+        logger.exception("Alarm event push failed")
+        any_failure = True
+
     # Mutable tables: track by (updated_at, id).
     for table, fetch_fn, batch_key in (
         ("tanks", fetch_tanks, "tanks"),
@@ -706,6 +806,7 @@ def main() -> None:
 
     last_sync_at: Optional[datetime] = None
     last_queue_check: Optional[datetime] = None
+    last_alarm_retry_at: Optional[datetime] = None
     was_idle = True
     # How often to ask the cloud for queued price/tank/update-check items.
     # Was every 15s tick (4 requests/station/15s, each a bcrypt check on the
@@ -760,6 +861,19 @@ def main() -> None:
                 # A local DB blip here used to escape the loop and crash the
                 # container. Log and carry on; the queue is retried next time.
                 logger.exception("Applying cloud-queued updates failed — will retry")
+
+        # Alarms don't wait for the sync interval: anything new goes up on
+        # the next 15s tick so the cloud can notify people right away.
+        if last_alarm_retry_at is None or (now - last_alarm_retry_at).total_seconds() >= 60:
+            try:
+                if alarm_events_pending(engine):
+                    if not push_alarm_events(engine, client, cs["url"], headers, cfg.batch_size):
+                        last_alarm_retry_at = now  # back off 60s after a failure
+                    else:
+                        last_alarm_retry_at = None
+            except Exception:
+                logger.exception("Immediate alarm push failed; will retry")
+                last_alarm_retry_at = now
 
         due = last_sync_at is None or (now - last_sync_at) >= timedelta(minutes=cs["interval_minutes"])
 

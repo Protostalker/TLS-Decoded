@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 import sqlalchemy
 from sqlalchemy import text
 
+from alarm_watch import AlarmWatch, ensure_alarm_schema, seed_alarm_settings
 from analytics import compute_consumption_rate, detect_delivery
 from commander_prices import check_commander_heartbeat, sync_commander_prices
 from config import AppConfig, TankConfig, load_config
@@ -455,6 +456,10 @@ class Poller:
             )
             self._driver = TLSNetworkDriver(cfg.network)
 
+    @property
+    def driver(self):
+        return self._driver
+
     # A discrete delivery (tanker drop) commonly takes 10-20+ minutes. Catching
     # it with a single follow-up poll risks measuring it mid-drop — understating
     # the total if fuel is also being sold at the pumps during that window.
@@ -657,8 +662,11 @@ def main() -> None:
     ensure_schema(engine)
     sync_tanks(engine, cfg.tanks)
     seed_settings(engine, cfg)
+    ensure_alarm_schema(engine)
+    seed_alarm_settings(engine)
 
     poller = Poller(cfg, engine)
+    alarm_watch = AlarmWatch(engine)
 
     # ── First poll immediately ──
     poller.run_poll()
@@ -700,6 +708,14 @@ def main() -> None:
             # Settings) used to escape this loop and crash the container into
             # a restart loop. Log it and try again next tick instead.
             logger.exception("Scheduler tick failed; retrying in %ss", TICK_SECONDS)
+        try:
+            # Alarm watch runs on its own schedule (every 5 min overnight by
+            # default), independent of the inventory poll interval. Same
+            # thread as the inventory poll, so the two never talk over each
+            # other on the serial link.
+            alarm_watch.maybe_run(poller.driver, get_settings(engine), datetime.now(tz=timezone.utc))
+        except Exception:
+            logger.exception("Alarm watch failed; retrying next tick")
         time.sleep(TICK_SECONDS)
 
 

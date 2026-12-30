@@ -219,6 +219,15 @@ class TLSNetworkDriver:
 
     # ── Public poll interface ─────────────────────────────────────────────────
 
+    def query(self, code: str) -> str:
+        """Send any inquiry (e.g. computer-format 'i20600') and return the
+        raw reply text, SOH through ETX. Used by alarm_watch.py; parsing and
+        checksum validation happen there (see alarm_parser.py)."""
+        raw = self._send_command(code)
+        if not raw:
+            raise IOError(f"No reply to {code} from the gauge")
+        return raw
+
     def poll_inventory(self, polled_at: datetime) -> list[TankReading]:
         """Send \\x01200 and parse the display-format inventory table."""
         raw = self._send_command("200")
